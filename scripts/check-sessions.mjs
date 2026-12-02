@@ -47,7 +47,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
       if (!['left', 'right'].includes(it.answer)) err(f, `${w} item ${j + 1}: answer must be left or right`);
     });
     if (st.type === 'quiz') st.questions?.forEach((q, j) => {
-      if (!(q.options?.length >= 2 && q.options.length <= 4)) err(f, `${w} q${j + 1}: 2 to 4 options`);
+      if (![2, 4].includes(q.options?.length)) err(f, `${w} q${j + 1}: needs 2 or 4 options (keep it even)`);
       if (!(q.correct >= 0 && q.correct < q.options.length)) err(f, `${w} q${j + 1}: correct out of range`);
     });
     if (st.type === 'chat-reaction') st.script?.forEach((l, j) => {

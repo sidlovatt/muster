@@ -107,9 +107,9 @@ During messages, phones show one big red flag button. The big screen shows taps 
 spike. On a message with a `flag`, the next click shows the reason. On a `vote`, phones switch to the
 options; the next click reveals the split and the best option.
 
-**`quiz`**: Kahoot-style. Fields: `questions` [{ question, options (2 to 4), correct (index),
+**`quiz`**: Kahoot-style. Fields: `questions` [{ question, options (2 or 4, keep it even), correct (index),
 why, seconds (default 20) }]. Phones show coloured shape buttons only. Big screen shows the
-question, countdown, answer counts, then the correct answer with `why`, then the leaderboard.
+question, countdown, answer counts, then the correct answer with `why`, then the leaderboard. Once every joined player has answered, the host moves on by itself after 1.5s (quiz, poll, swipe-sort, find-it, chat votes; phones only).
 
 ## Message
 

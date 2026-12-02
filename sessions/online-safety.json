@@ -440,7 +440,7 @@
         "lines": [
           "Anyone can type a name, an age and a photo.",
           "You can't see who's actually typing.",
-          "Online, people are who they say they are only when you know them in real life."
+          "You only really know who someone is if you know them in real life."
         ]
       },
       "notes": "WHO'S REALLY THERE\nShow the profile first. Ask: \"Would you accept a friend request from Jake?\" Lots will say yes. Fair enough, he seems normal.\nClick to flip.\nSay: \"That profile took 30 seconds to make. It could be a 14-year-old called Jake. It could be anyone. Most people online are fine, but you can't tell from a profile.\""
@@ -593,7 +593,8 @@
           "options": [
             "They need a hand",
             "Their account has probably been hacked",
-            "It's a glitch, send it"
+            "It's a glitch, send it",
+            "They've lost their phone"
           ],
           "correct": 1,
           "why": "That code unlocks your account. Check with your mate another way, and never send it.",
@@ -614,7 +615,8 @@
           "options": [
             "Add them, it's just easier",
             "Say no and tell someone if they push",
-            "Give them your number instead"
+            "Give them your number instead",
+            "Move to WhatsApp instead"
           ],
           "correct": 1,
           "why": "Moving you to a private app is a warning sign. Say no, and tell an adult if they keep pushing.",
@@ -637,7 +639,8 @@
           "options": [
             "They're 14",
             "They're about your age",
-            "You can't be sure who they are"
+            "You can't be sure who they are",
+            "They go to your school"
           ],
           "correct": 2,
           "why": "Anyone can type any age. You only really know people you know in real life.",
@@ -648,7 +651,8 @@
           "options": [
             "Keep quiet and hope",
             "Change your password and tell an adult",
-            "Delete the app"
+            "Delete the app",
+            "Wait and see what happens"
           ],
           "correct": 1,
           "why": "Change the password straight away, turn on 2-step verification, and tell someone. The sooner the better.",
@@ -679,7 +683,7 @@
       "type": "content",
       "layout": "cards",
       "title": "Take these home",
-      "subtitle": "Two rules that cover almost everything",
+      "subtitle": "Three things to remember",
       "items": [
         {
           "icon": "search",

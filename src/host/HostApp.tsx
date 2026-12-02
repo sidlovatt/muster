@@ -236,6 +236,33 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     }));
   };
 
+  // Auto-advance: once every player has answered, reveal after a short pause.
+  const allAnswered = (() => {
+    if (!online || p.phase !== 'open') return false;
+    const active = Object.entries(players).filter(([, x]) => !x.removed && x.nick).map(([uid]) => uid);
+    if (!active.length) return false;
+    const r = game?.responses?.[s.id]?.[String(p.item)] ?? {};
+    const answered = (uid: string) => {
+      const a = r[uid];
+      if (!a) return false;
+      if (s.type === 'find-it') return !!a.done;
+      return typeof a.choice !== 'undefined';
+    };
+    const auto = s.type === 'quiz' || s.type === 'swipe-sort' || s.type === 'poll' || s.type === 'find-it'
+      || (s.type === 'chat-reaction' && 'vote' in s.script[p.item]);
+    return auto && active.every(answered);
+  })();
+  const autoKey = `${step}:${posIndex}`;
+  const autoDone = useRef('');
+  useEffect(() => {
+    if (!allAnswered || autoDone.current === autoKey) return;
+    const t = setTimeout(() => {
+      autoDone.current = autoKey;
+      next();
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [allAnswered, autoKey]);
+
   const boardShown = s.type === 'scoreboard' && s.mode === 'live' || (s.type === 'quiz' && p.sub === 2 && !online);
 
   // keyboard
