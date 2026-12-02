@@ -30,8 +30,8 @@ export interface Ctx {
   now: number;
   adjust: (teamId: string, delta: number) => void;
   hide: (id: string, hidden: boolean) => void;
-  best?: { id: string; teamId: string };
-  pickBest: (id: string) => void;
+  votes?: Record<string, { n: number; teamId: string }>; // submission id -> votes
+  vote: (id: string, delta: 1 | -1) => void;
   removePlayer: (uid: string) => void;
 }
 
@@ -470,7 +470,12 @@ function SwipeSort({ step, ctx }: { step: SwipeSortStep; ctx: Ctx }) {
 function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
   const entries = Object.entries(ctx.submissions).sort((a, b) => (a[1].at ?? 0) - (b[1].at ?? 0));
   const left = step.seconds ? step.seconds - (ctx.now - ctx.openedAt) / 1000 : null;
-  const ref = useFit<HTMLDivElement>(1.7, 0.7, [entries.length, JSON.stringify(entries.map(([, e]) => e.text + e.hidden)), ctx.best?.id]);
+  const [showTeams, setShowTeams] = useState(false);
+  const votes = ctx.votes ?? {};
+  const pts = step.votePoints ?? 250;
+  const top = Math.max(0, ...entries.map(([id]) => votes[id]?.n ?? 0));
+  const ref = useFit<HTMLDivElement>(1.7, 0.7, [entries.length, JSON.stringify(entries.map(([, e]) => e.text + e.hidden)), JSON.stringify(votes), showTeams]);
+  const teamOf = (id: string, e: Submission) => ctx.teams.find((t) => t.id === (votes[id]?.teamId ?? e.teamId ?? (step.perTeam ? id : ctx.players[e.uid]?.teamId)))?.name ?? '';
   return (
     <>
       <div class="row" style={{ gap: '1.4cqw', alignItems: 'center' }}>
@@ -480,26 +485,34 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
           {step.hint && (entries.length === 0 || !ctx.online) && (
             <div class="hint-row" style={{ marginTop: '0.8cqw' }}>{step.hint.map((h) => <span key={h}>{h}</span>)}</div>
           )}
+          {ctx.online && entries.length > 0 && !showTeams && <div class="vote-help">Volunteers: tap your favourite. One tap, one vote.</div>}
         </div>
+        {ctx.online && entries.length > 0 && (
+          <button class="show-teams" onClick={(ev) => { ev.stopPropagation(); setShowTeams(!showTeams); }}>{showTeams ? 'Hide teams' : 'Show teams'}</button>
+        )}
         {ctx.online && <div class="live-count"><b>{entries.length}</b> in</div>}
       </div>
       {ctx.online ? (
         <div class="wall" ref={ref} style={{ fontSize: 'var(--fs)' }}>
           {entries.map(([id, e], i) => {
-            const best = ctx.best?.id === id;
-            const team = best ? ctx.teams.find((t) => t.id === ctx.best!.teamId)?.name : '';
+            const n = votes[id]?.n ?? 0;
+            const lead = n > 0 && n === top;
             return (
               <div
                 key={id}
-                class={`entry ${e.hidden ? 'hidden' : ''} ${best ? 'best' : ''}`}
+                class={`entry ${e.hidden ? 'hidden' : ''} ${lead ? 'best' : ''}`}
                 style={{ fontSize: 'var(--fs)' }}
                 role="button"
-                onClick={(ev) => { ev.stopPropagation(); if (!e.hidden) ctx.pickBest(id); }}
-                title={best ? 'Tap to unpick' : 'Tap to pick as best'}
+                onClick={(ev) => { ev.stopPropagation(); if (!e.hidden) ctx.vote(id, 1); }}
+                title="Tap to vote"
               >
                 <span class="who">
-                  <span>{best ? `Best: ${team} +${step.bestPoints ?? 1000}` : `Entry ${i + 1}`}</span>
-                  <button class="hide-btn" onClick={(ev) => { ev.stopPropagation(); ctx.hide(id, !e.hidden); }}>{e.hidden ? 'Show' : 'Hide'}</button>
+                  <span>{showTeams ? teamOf(id, e) || `Entry ${i + 1}` : `Entry ${i + 1}`}</span>
+                  <span class="entry-tools">
+                    {n > 0 && <span class="votes">{n} {n === 1 ? 'vote' : 'votes'}{showTeams ? `, +${n * pts}` : ''}</span>}
+                    {n > 0 && <button class="hide-btn" title="Take one vote off" onClick={(ev) => { ev.stopPropagation(); ctx.vote(id, -1); }}>Undo</button>}
+                    <button class="hide-btn" onClick={(ev) => { ev.stopPropagation(); ctx.hide(id, !e.hidden); }}>{e.hidden ? 'Show' : 'Hide'}</button>
+                  </span>
                 </span>
                 <span>{e.hidden ? 'Hidden.' : mask(e.text)}</span>
               </div>

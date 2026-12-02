@@ -210,6 +210,10 @@ body.host { overflow: hidden; background: var(--navy); }
 .entry.hidden .hide-btn { background: var(--yellow); color: var(--navy); }
 .entry.best { background: var(--yellow); color: var(--navy); box-shadow: 0 0 0 calc(0.4 * var(--u)) var(--white); }
 .entry.best .who { color: var(--navy); }
+.entry .entry-tools { display: inline-flex; align-items: center; gap: calc(0.5 * var(--u)); }
+.entry .votes { background: var(--navy); color: var(--yellow); border-radius: 99em; padding: 0.15em 0.7em; font-size: 0.8em; text-transform: none; letter-spacing: 0; }
+.show-teams { border: 0; border-radius: 99em; background: var(--navy); color: var(--white); font-weight: 700; font-size: calc(1.4 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.4 * var(--u)); }
+.vote-help { color: var(--white); font-size: calc(1.5 * var(--u)); margin-top: calc(0.5 * var(--u)); }
 .hint-row { display: flex; flex-wrap: wrap; gap: calc(0.8 * var(--u)); }
 .hint-row span { background: var(--navy); color: var(--white); border-radius: calc(99 * var(--u)); padding: calc(0.5 * var(--u)) calc(1.3 * var(--u)); font-size: calc(1.6 * var(--u)); }
 @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }

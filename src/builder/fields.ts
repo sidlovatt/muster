@@ -86,7 +86,7 @@ export const FIELDS: Record<Step['type'], Field[]> = {
     { k: 'perTeam', label: 'One entry per team', kind: 'bool' },
     { k: 'seconds', label: 'Timer seconds', kind: 'number', optional: true },
     { k: 'maxLength', label: 'Max characters', kind: 'number', optional: true },
-    { k: 'bestPoints', label: 'Points for the best entry', kind: 'number', optional: true, help: 'Default 1000' },
+    { k: 'votePoints', label: 'Points per volunteer vote', kind: 'number', optional: true, help: 'Default 250. Each volunteer taps their favourite entry.' },
     { k: 'hint', label: 'Hints on phones', kind: 'strings', item: 'hint' },
   ],
   'chat-reaction': [

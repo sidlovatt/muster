@@ -45,7 +45,8 @@ Mark one step at the end "(cut this if short on time)" in its notes.
   Each tag needs an explanation. Players get one pick per tag.
 - Mix easy and hard. Include some legit messages in swipe-sort so the lesson is "check", not "panic".
 - quiz: 2 or 4 options per question, never 3. True or False is fine. 15 to 20 seconds each.
-- submit: `perTeam: true`, a timer, and hints. The host picks the best entry for `bestPoints` (default 1000).
+- submit: `perTeam: true`, a timer, and hints. Volunteers each tap their favourite entry; every vote gives
+  that team `votePoints` (default 250).
 - Icons are lucide icon names (lucide.dev), kebab-case.
 - Safeguarding steps (help, where to report) go at the end and stay display-only.
 

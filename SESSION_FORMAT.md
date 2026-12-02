@@ -100,10 +100,11 @@ Per item: open (phones swipe), then reveal (room split + answer + explanation).
 
 **`submit`**: players or teams type an entry. Fields: `prompt`, `perTeam` (bool),
 `maxLength`, `seconds` (optional countdown), `hint` (optional string[] shown on phones).
-`bestPoints` (optional, default 1000).
-Entries appear live on the big screen as an anonymous wall (Entry 1, 2, 3), so judging is fair. Tap an
-entry to pick it as best: its team gets `bestPoints` and its name shows. Tap again to unpick. Each entry
-has a Hide button.
+`votePoints` (optional, default 250).
+Entries appear live on the big screen as an anonymous wall (Entry 1, 2, 3), so judging is fair. Each
+volunteer taps their favourite: every tap is one vote and gives that entry's team `votePoints`. The same
+entry can be tapped many times. Undo takes one vote off (and its points). The leading entry turns
+yellow. Show teams puts the team names on the entries once voting is done. Each entry has a Hide button.
 
 **`chat-reaction`**: a chat plays out message by message on a big mock phone.
 Fields: `app`, `contact` { name, initial }, `script`: array of

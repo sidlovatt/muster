@@ -16,6 +16,9 @@ const config = EMULATOR
   ? { apiKey: 'demo-key', projectId: 'demo-muster', databaseURL: 'http://127.0.0.1:9000?ns=demo-muster' }
   : firebaseConfig;
 
+/** Volunteer votes for one Scam Factory style entry. */
+export interface Vote { n: number; teamId: string }
+
 export const hasFirebase = !!config;
 
 let app: FirebaseApp | undefined;
@@ -69,7 +72,7 @@ export interface GameData {
   players?: Record<string, Player>;
   responses?: Responses;
   submissions?: Submissions;
-  best?: Record<string, { id: string; teamId: string }>; // stepId -> picked submission
+  votes?: Record<string, Record<string, Vote>>; // stepId -> submission id -> volunteer votes
   opened?: Opened;
 }
 
@@ -125,8 +128,8 @@ export const hostWrite = {
   hide(code: string, stepId: string, id: string, hidden: boolean) {
     return set(g(code, `submissions/${stepId}/${id}/hidden`), hidden ? true : null).catch(() => {});
   },
-  best(code: string, stepId: string, pick: { id: string; teamId: string } | null) {
-    return set(g(code, `best/${stepId}`), pick).catch(() => {});
+  vote(code: string, stepId: string, id: string, v: Vote | null) {
+    return set(g(code, `votes/${stepId}/${id}`), v).catch(() => {});
   },
   removePlayer(code: string, playerUid: string) {
     return set(g(code, `players/${playerUid}/removed`), true).catch(() => {});

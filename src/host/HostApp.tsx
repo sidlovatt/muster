@@ -237,6 +237,11 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     }));
   };
 
+  // Volunteer votes on team entries. Kept locally so fast taps never read stale data.
+  const votesRef = useRef<Record<string, Record<string, live.Vote>>>({});
+  const [, setVoteRev] = useState(0);
+  const votesFor = (stepId: string) => votesRef.current[stepId] ?? game?.votes?.[stepId] ?? {};
+
   // Auto-advance: once every player has answered, reveal after a short pause.
   const allAnswered = (() => {
     if (!online || p.phase !== 'open') return false;
@@ -316,18 +321,22 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     adjust,
     hide: (id, hidden) => online && live.hostWrite.hide(code, s.id, id, hidden),
     removePlayer: (uid) => online && live.hostWrite.removePlayer(code, uid),
-    best: game?.best?.[s.id],
-    pickBest: (id) => {
+    votes: votesFor(s.id),
+    vote: (id, delta) => {
       if (!online || s.type !== 'submit') return;
-      const pts = s.bestPoints ?? 1000;
-      const cur = game?.best?.[s.id];
-      if (cur) adjust(cur.teamId, -pts);
-      if (cur?.id === id) { live.hostWrite.best(code, s.id, null); return; }
+      const v = votesFor(s.id);
+      const cur = v[id];
+      const n = (cur?.n ?? 0) + delta;
+      if (n < 0) return;
       const sub = (game?.submissions?.[s.id] ?? {})[id] as Submission | undefined;
-      const teamId = sub?.teamId ?? (s.perTeam ? id : sub ? players[sub.uid]?.teamId : undefined);
-      if (!teamId || !teams.some((t) => t.id === teamId)) { if (cur) live.hostWrite.best(code, s.id, null); return; }
-      adjust(teamId, pts);
-      live.hostWrite.best(code, s.id, { id, teamId });
+      const teamId = cur?.teamId ?? sub?.teamId ?? (s.perTeam ? id : sub ? players[sub.uid]?.teamId : undefined);
+      if (!teamId || !teams.some((t) => t.id === teamId)) return;
+      const next = n ? { n, teamId } : null;
+      votesRef.current = { ...votesRef.current, [s.id]: { ...v, ...(next ? { [id]: next } : {}) } };
+      if (!next) delete votesRef.current[s.id][id];
+      setVoteRev((r) => r + 1);
+      adjust(teamId, delta * (s.votePoints ?? 250));
+      live.hostWrite.vote(code, s.id, id, next);
     },
   };
 

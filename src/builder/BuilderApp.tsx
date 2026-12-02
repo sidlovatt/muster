@@ -148,7 +148,7 @@ export function BuilderApp() {
     players: {}, teams: session.settings?.teams ? DEMO_TEAMS : [],
     teamScores: session.settings?.teams ? DEMO_TEAMS.map((team) => ({ team, score: 0, players: 0 })) : [],
     scores: {}, responses: {}, submissions: {}, openedAt: now, now,
-    adjust: () => {}, hide: () => {}, pickBest: () => {}, removePlayer: () => {},
+    adjust: () => {}, hide: () => {}, vote: () => {}, removePlayer: () => {},
   } : null;
 
   const stepErrors = (i: number) => errors.filter((e) => e.startsWith(`step ${i + 1} (`));

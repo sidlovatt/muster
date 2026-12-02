@@ -59,8 +59,8 @@ export interface SwipeSortStep extends Base {
 }
 export interface SubmitStep extends Base {
   type: 'submit'; prompt: string; perTeam?: boolean; maxLength?: number; seconds?: number; hint?: string[];
-  /** Points the host gives the team behind the entry they pick as best. Default 1000. */
-  bestPoints?: number;
+  /** Points per volunteer vote for an entry, to that entry's team. Default 250. */
+  votePoints?: number;
 }
 export type ChatLine =
   | { from: 'them' | 'you'; text: string; flag?: string }
