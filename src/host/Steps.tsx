@@ -30,6 +30,8 @@ export interface Ctx {
   now: number;
   adjust: (teamId: string, delta: number) => void;
   hide: (id: string, hidden: boolean) => void;
+  best?: { id: string; teamId: string };
+  pickBest: (id: string) => void;
   removePlayer: (uid: string) => void;
 }
 
@@ -218,12 +220,23 @@ function PhoneView({ step, ctx }: { step: PhoneStep; ctx: Ctx }) {
   );
 }
 
+/** Blank profile picture: grey head and shoulders, like an account with no photo. */
+const Silhouette = () => (
+  <svg class="silhouette" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="50" fill="#D5DCE4" />
+    <circle cx="50" cy="38" r="18" fill="#8E9BAD" />
+    <path d="M14 88c4-18 19-28 36-28s32 10 36 28a50 50 0 0 1-72 0z" fill="#8E9BAD" />
+  </svg>
+);
+
 function FlipView({ step, ctx }: { step: FlipStep; ctx: Ctx }) {
   return (
     <div class="flip-wrap">
       <div class={`flip ${ctx.pos.sub >= 1 ? 'over' : ''}`}>
         <div class="face">
-          <h3>{step.front.heading}</h3>
+          {step.front.avatar ? (
+            <div class="prof"><Silhouette /><h3>{step.front.heading}</h3></div>
+          ) : <h3>{step.front.heading}</h3>}
           {step.front.lines.map((l) => <p key={l}>{l}</p>)}
         </div>
         <div class="face back">
@@ -457,9 +470,7 @@ function SwipeSort({ step, ctx }: { step: SwipeSortStep; ctx: Ctx }) {
 function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
   const entries = Object.entries(ctx.submissions).sort((a, b) => (a[1].at ?? 0) - (b[1].at ?? 0));
   const left = step.seconds ? step.seconds - (ctx.now - ctx.openedAt) / 1000 : null;
-  const who = (id: string, sub: Submission) =>
-    step.perTeam ? ctx.teams.find((t) => t.id === (sub.teamId ?? id))?.name ?? 'Team' : ctx.players[sub.uid]?.nick ?? '';
-  const ref = useFit<HTMLDivElement>(1.7, 0.7, [entries.length, JSON.stringify(entries.map(([, e]) => e.text + e.hidden))]);
+  const ref = useFit<HTMLDivElement>(1.7, 0.7, [entries.length, JSON.stringify(entries.map(([, e]) => e.text + e.hidden)), ctx.best?.id]);
   return (
     <>
       <div class="row" style={{ gap: '1.4cqw', alignItems: 'center' }}>
@@ -474,18 +485,26 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
       </div>
       {ctx.online ? (
         <div class="wall" ref={ref} style={{ fontSize: 'var(--fs)' }}>
-          {entries.map(([id, e]) => (
-            <button
-              key={id}
-              class={`entry ${e.hidden ? 'hidden' : ''}`}
-              style={{ fontSize: 'var(--fs)' }}
-              onClick={(ev) => { ev.stopPropagation(); ctx.hide(id, !e.hidden); }}
-              title={e.hidden ? 'Tap to show' : 'Tap to hide'}
-            >
-              <span class="who">{who(id, e)}{e.hidden ? ', hidden' : ''}</span>
-              <span>{e.hidden ? 'Hidden. Tap to show.' : mask(e.text)}</span>
-            </button>
-          ))}
+          {entries.map(([id, e], i) => {
+            const best = ctx.best?.id === id;
+            const team = best ? ctx.teams.find((t) => t.id === ctx.best!.teamId)?.name : '';
+            return (
+              <div
+                key={id}
+                class={`entry ${e.hidden ? 'hidden' : ''} ${best ? 'best' : ''}`}
+                style={{ fontSize: 'var(--fs)' }}
+                role="button"
+                onClick={(ev) => { ev.stopPropagation(); if (!e.hidden) ctx.pickBest(id); }}
+                title={best ? 'Tap to unpick' : 'Tap to pick as best'}
+              >
+                <span class="who">
+                  <span>{best ? `Best: ${team} +${step.bestPoints ?? 1000}` : `Entry ${i + 1}`}</span>
+                  <button class="hide-btn" onClick={(ev) => { ev.stopPropagation(); ctx.hide(id, !e.hidden); }}>{e.hidden ? 'Show' : 'Hide'}</button>
+                </span>
+                <span>{e.hidden ? 'Hidden.' : mask(e.text)}</span>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div class="offline-hint">Teams write theirs on paper, then read them out.</div>

@@ -315,6 +315,19 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     adjust,
     hide: (id, hidden) => online && live.hostWrite.hide(code, s.id, id, hidden),
     removePlayer: (uid) => online && live.hostWrite.removePlayer(code, uid),
+    best: game?.best?.[s.id],
+    pickBest: (id) => {
+      if (!online || s.type !== 'submit') return;
+      const pts = s.bestPoints ?? 1000;
+      const cur = game?.best?.[s.id];
+      if (cur) adjust(cur.teamId, -pts);
+      if (cur?.id === id) { live.hostWrite.best(code, s.id, null); return; }
+      const sub = (game?.submissions?.[s.id] ?? {})[id] as Submission | undefined;
+      const teamId = sub?.teamId ?? (s.perTeam ? id : sub ? players[sub.uid]?.teamId : undefined);
+      if (!teamId || !teams.some((t) => t.id === teamId)) { if (cur) live.hostWrite.best(code, s.id, null); return; }
+      adjust(teamId, pts);
+      live.hostWrite.best(code, s.id, { id, teamId });
+    },
   };
 
   const strap = session.settings?.strap;

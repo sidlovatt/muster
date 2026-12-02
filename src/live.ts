@@ -69,6 +69,7 @@ export interface GameData {
   players?: Record<string, Player>;
   responses?: Responses;
   submissions?: Submissions;
+  best?: Record<string, { id: string; teamId: string }>; // stepId -> picked submission
   opened?: Opened;
 }
 
@@ -123,6 +124,9 @@ export const hostWrite = {
   },
   hide(code: string, stepId: string, id: string, hidden: boolean) {
     return set(g(code, `submissions/${stepId}/${id}/hidden`), hidden ? true : null).catch(() => {});
+  },
+  best(code: string, stepId: string, pick: { id: string; teamId: string } | null) {
+    return set(g(code, `best/${stepId}`), pick).catch(() => {});
   },
   removePlayer(code: string, playerUid: string) {
     return set(g(code, `players/${playerUid}/removed`), true).catch(() => {});

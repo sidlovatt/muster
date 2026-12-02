@@ -38,7 +38,7 @@ export interface ContentStep extends Base {
 export interface PhoneStep extends Base { type: 'phone'; message: Message; reveal?: string }
 export interface FlipStep extends Base {
   type: 'flip';
-  front: { heading: string; lines: string[] };
+  front: { heading: string; lines: string[]; avatar?: boolean };
   back: { heading: string; lines: string[] };
 }
 export interface TimerStep extends Base { type: 'timer'; seconds: number; instructions?: string[] }
@@ -59,6 +59,8 @@ export interface SwipeSortStep extends Base {
 }
 export interface SubmitStep extends Base {
   type: 'submit'; prompt: string; perTeam?: boolean; maxLength?: number; seconds?: number; hint?: string[];
+  /** Points the host gives the team behind the entry they pick as best. Default 1000. */
+  bestPoints?: number;
 }
 export type ChatLine =
   | { from: 'them' | 'you'; text: string; flag?: string }

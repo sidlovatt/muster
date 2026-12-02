@@ -552,14 +552,15 @@
         "Real-looking: who are you pretending to be?"
       ],
       "scored": false,
-      "notes": "SCAM FACTORY\nTimer runs on screen. Volunteers walk round and help teams that are stuck.\nWhen the timer ends, go through the entries on the wall one at a time. For each: ask the room which Rs they can spot, and give the team a point per R on the scoreboard.\nThen a quick hands-up vote for the most convincing scam: bonus point.\nIf you're short on time, do the Rs for every entry and skip the vote."
+      "notes": "SCAM FACTORY\nTimer runs on screen. Volunteers walk round and help teams that are stuck.\nTeam names are hidden on the wall so judging is fair.\nWhen the timer ends, read each entry out and ask the room which Rs they can spot.\nVolunteers pick the most convincing one: tap it. That team gets 1000 points and its name shows. Tap it again to unpick.\nUse Hide on anything that shouldn't be on screen.",
+      "bestPoints": 1000
     },
     {
       "id": "scores-1",
       "type": "scoreboard",
       "mode": "live",
       "title": "Scores so far",
-      "notes": "SCOREBOARD\nAdd the Scam Factory points: click or tap + and -, or press the team number (Shift + number to take one off).\nThen move on to the second half: people you don't know."
+      "notes": "SCOREBOARD\nThe Scam Factory winner's 1000 points are already on.\nUse + and - for anything extra (100 a click), or press the team number (Shift + number to take one off).\nThen move on to the second half: people you don't know."
     },
     {
       "id": "whos-there",
@@ -571,7 +572,8 @@
           "Harrogate",
           "Loves Fortnite and football",
           "Plays most evenings"
-        ]
+        ],
+        "avatar": true
       },
       "back": {
         "heading": "Could be anyone",
@@ -838,7 +840,8 @@
       "type": "scoreboard",
       "mode": "final",
       "title": "Final scores",
-      "notes": "FINAL SCORES\nClick to reveal teams from last to first. BZ to the winners."
+      "notes": "FINAL SCORES\nTotals from the whole session: every phone answer, the Scam Factory winner and any + or - points.\nClick to reveal teams from last to first. BZ to the winners.",
+      "subtitle": "Totals from the whole session"
     },
     {
       "id": "takeaways",

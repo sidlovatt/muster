@@ -67,7 +67,8 @@ No extra fields.
 **`phone`**: a big mock phone on screen showing one message. Field: `message` (see Message).
 Optional `reveal`: a line shown on the next click.
 
-**`flip`**: a card that flips on click. Fields: `front` { heading, lines[] }, `back` { heading, lines[] }.
+**`flip`**: a card that flips on click. Fields: `front` { heading, lines[], avatar (optional, true shows a blank
+profile picture) }, `back` { heading, lines[] }.
 
 **`timer`**: a big countdown for a breakout. Fields: `seconds`, `instructions` (string[]).
 
@@ -99,7 +100,10 @@ Per item: open (phones swipe), then reveal (room split + answer + explanation).
 
 **`submit`**: players or teams type an entry. Fields: `prompt`, `perTeam` (bool),
 `maxLength`, `seconds` (optional countdown), `hint` (optional string[] shown on phones).
-Entries appear live on the big screen as a wall. Host can hide any entry with one tap.
+`bestPoints` (optional, default 1000).
+Entries appear live on the big screen as an anonymous wall (Entry 1, 2, 3), so judging is fair. Tap an
+entry to pick it as best: its team gets `bestPoints` and its name shows. Tap again to unpick. Each entry
+has a Hide button.
 
 **`chat-reaction`**: a chat plays out message by message on a big mock phone.
 Fields: `app`, `contact` { name, initial }, `script`: array of
