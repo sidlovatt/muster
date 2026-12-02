@@ -1,0 +1,24 @@
+{
+  "name": "muster",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-sessions.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "lucide-preact": "^1.86.0",
+    "preact": "^11.2.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "private": true,
+  "type": "module"
+}

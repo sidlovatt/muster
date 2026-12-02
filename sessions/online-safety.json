@@ -1,0 +1,780 @@
+{
+  "format": "muster-session/1",
+  "id": "online-safety",
+  "title": "Staying safe online",
+  "description": "Scams and people you don't know. 45 minutes, cadets 10 to 18, presenter-led with phones.",
+  "author": "PO (SCC) Lovatt",
+  "audience": "Cadets 10-18",
+  "durationMinutes": 45,
+  "settings": {
+    "teams": true,
+    "strap": {
+      "label": "WORRIED?",
+      "text": "Tell any volunteer about anything online. You won't be in trouble."
+    }
+  },
+  "steps": [
+    {
+      "id": "cover",
+      "type": "cover",
+      "title": "Staying safe online",
+      "subtitle": "Scams, strangers and how to spot them",
+      "tagline": "If it feels off, it probably is.",
+      "notes": "WELCOME\nLet cadets settle. Split them into teams of 4 or 5 now and set the teams up in Muster.\nSay: \"Tonight is about two things that happen to almost everyone online: scams, and people you don't know trying to talk to you. It's not a lecture. You'll need your phones.\"\nPoint out the strap at the bottom: anything that has happened online, they can tell any volunteer and they won't be in trouble."
+    },
+    {
+      "id": "join",
+      "type": "join",
+      "title": "Get on board",
+      "subtitle": "Scan the code, pick a nickname and join your team",
+      "notes": "JOIN\nWait until the player count matches the room. Help anyone who can't scan: they can type the address and code instead.\nNicknames: first name or a sensible nickname. Remove anything silly from the host screen.\nAnyone without a phone pairs up with someone on their team."
+    },
+    {
+      "id": "apps-cloud",
+      "type": "word-cloud",
+      "title": "Which apps do you use most?",
+      "subtitle": "Up to three, one at a time",
+      "prompt": "Which apps do you use most?",
+      "maxWordsPerPlayer": 3,
+      "maxLength": 20,
+      "notes": "WARM-UP: APPS\nThis checks everyone's phone is working and tells you which apps to mention all session.\nSay: \"Put in the apps you use most. Up to three.\"\nPick out the biggest two or three words and say: \"Keep those in mind. Every scam and message tonight could turn up on these.\""
+    },
+    {
+      "id": "hook",
+      "type": "phone",
+      "title": "Ever had a message like this?",
+      "message": {
+        "app": "sms",
+        "sender": "+44 7700 900461",
+        "time": "19:02",
+        "segments": [
+          {
+            "text": "Hi, your Roblox account has won a 10,000 Robux reward! Claim before midnight at robIox-rewards.xyz"
+          }
+        ]
+      },
+      "reveal": "Hands up if you've had something like this.",
+      "notes": "HOOK\nLet them read it, then click for the reveal.\nSay: \"Hands up if you've ever had a message like this. Text, game, Snapchat, anything.\"\nMost hands go up. Say: \"Exactly. It happens to everyone, and it's not your fault when it does. Tonight is about spotting them.\""
+    },
+    {
+      "id": "four-rs",
+      "type": "content",
+      "layout": "cards",
+      "title": "Spot the 4 Rs",
+      "subtitle": "Almost every scam uses at least one of these tricks",
+      "items": [
+        {
+          "icon": "timer",
+          "heading": "Rush",
+          "body": "It hurries you so you don't stop and think."
+        },
+        {
+          "icon": "gift",
+          "heading": "Reward",
+          "body": "It promises something great, or threatens something bad."
+        },
+        {
+          "icon": "key-round",
+          "heading": "Request",
+          "body": "It wants your login, a code, money or your details."
+        },
+        {
+          "icon": "badge-check",
+          "heading": "Real-looking",
+          "body": "The name looks right. The link or sender doesn't."
+        }
+      ],
+      "banner": {
+        "lead": "One R is enough to stop and check.",
+        "text": "Scammers rarely use all four."
+      },
+      "notes": "THE 4 Rs\nGo through each card.\nRush: \"Claim in 10 minutes\", \"Your account will be deleted today\". Scammers want you to act before you think.\nReward: free Robux, V-Bucks, an iPhone. The flip side is a threat: \"you'll lose your account\". Same trick, used the other way round.\nRequest: this is the bit that hurts you. Passwords, the 6-digit code you get by text, money, your address.\nReal-looking: a real logo or name, but the sender or link is slightly wrong.\nSay: \"You don't need all four. One R is enough to stop and check.\""
+    },
+    {
+      "id": "find-giveaway",
+      "type": "find-it",
+      "title": "Find the Rs",
+      "subtitle": "Tap the parts of the message you think are suspicious",
+      "scored": true,
+      "message": {
+        "app": "roblox",
+        "sender": "R0blox_Rewards",
+        "senderDetail": "Official Rewards Team",
+        "senderTag": "real-looking",
+        "time": "16:20",
+        "segments": [
+          {
+            "text": "Congrats! "
+          },
+          {
+            "text": "You've been picked for 10,000 free Robux.",
+            "tag": "reward"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Claim in the next 10 minutes or it goes to someone else.",
+            "tag": "rush"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Log in at robIox-rewards.xyz to verify your account.",
+            "tag": "request"
+          }
+        ]
+      },
+      "tags": [
+        "reward",
+        "rush",
+        "request",
+        "real-looking"
+      ],
+      "explanations": {
+        "reward": "Nobody gives away 10,000 Robux. If it sounds too good to be true, it is.",
+        "rush": "10 minutes is there to stop you thinking or asking anyone.",
+        "request": "This is the trap. Logging in on that site hands them your password.",
+        "real-looking": "R-zero-blox, not Roblox. And robIox uses a capital I instead of an L. Look closely."
+      },
+      "notes": "FIND IT 1: GIVEAWAY\nPhones show the message. Give them about 30 seconds to tap. Watch the heat map build on screen.\nClick to reveal each R in turn and read the explanation.\nAsk: \"Who spotted the sender name? The zero instead of an O?\" Usually very few did. That's the point: real-looking is the hardest R to spot."
+    },
+    {
+      "id": "find-ban",
+      "type": "find-it",
+      "title": "Find the Rs",
+      "subtitle": "This one uses a threat instead of a prize",
+      "scored": true,
+      "message": {
+        "app": "email",
+        "sender": "Snapchat Support",
+        "senderDetail": "support@snapchat-help-centre.net",
+        "senderTag": "real-looking",
+        "subject": "Final warning: your account will be deleted",
+        "time": "07:45",
+        "segments": [
+          {
+            "text": "We have received reports that your account broke our rules. "
+          },
+          {
+            "text": "Your account and all your streaks will be deleted",
+            "tag": "reward"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "within 24 hours.",
+            "tag": "rush"
+          },
+          {
+            "text": " To appeal, "
+          },
+          {
+            "text": "reply with your username, password and the code we just texted you.",
+            "tag": "request"
+          }
+        ]
+      },
+      "tags": [
+        "rush",
+        "reward",
+        "request",
+        "real-looking"
+      ],
+      "explanations": {
+        "reward": "The flip side of a reward: a threat. Losing your streaks is meant to scare you into acting.",
+        "rush": "24 hours. Rushing again.",
+        "request": "No real company ever asks for your password or a login code. Ever.",
+        "real-looking": "snapchat-help-centre.net is not Snapchat. Real support comes from the app itself."
+      },
+      "notes": "FIND IT 2: ACCOUNT BAN\nSame again. This time the 'reward' is a threat.\nAfter the reveal, say: \"If you're worried a message like this is real, don't use the link or reply. Close it, open the app yourself, and check there.\"\nKey line: no real company will ever ask for your password or a code."
+    },
+    {
+      "id": "find-mate",
+      "type": "find-it",
+      "title": "Find the Rs",
+      "subtitle": "This one is from your mate. Or is it?",
+      "scored": true,
+      "message": {
+        "app": "whatsapp",
+        "sender": "Josh",
+        "senderDetail": "online",
+        "time": "21:13",
+        "segments": [
+          {
+            "text": "hey sorry random q. "
+          },
+          {
+            "text": "I've sent a 6 digit code to your phone by accident, can u send it me?",
+            "tag": "request"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "need it asap",
+            "tag": "rush"
+          },
+          {
+            "text": " ty"
+          }
+        ],
+        "senderTag": "real-looking"
+      },
+      "tags": [
+        "request",
+        "rush",
+        "real-looking"
+      ],
+      "explanations": {
+        "request": "That code unlocks YOUR account. Send it and they take over your WhatsApp, then message all your contacts.",
+        "rush": "\"asap\" again. Hurry up, don't think.",
+        "real-looking": "It really is Josh's account. Josh's account was hacked first. That's what makes this one so convincing."
+      },
+      "notes": "FIND IT 3: HACKED MATE\nThis one catches adults too.\nAfter the reveal: there's no Reward here. Not every scam uses all four.\nReal-looking: the sender name is the R. It genuinely is Josh's account, because Josh got hacked first.\nSay: \"If a friend asks for a code, money or something odd, check with them another way. Call them, or ask them in person.\""
+    },
+    {
+      "id": "bait-or-legit",
+      "type": "swipe-sort",
+      "title": "Bait or legit?",
+      "subtitle": "Swipe left for bait, right for legit",
+      "left": {
+        "label": "Bait",
+        "icon": "fish"
+      },
+      "right": {
+        "label": "Legit",
+        "icon": "check"
+      },
+      "items": [
+        {
+          "message": {
+            "app": "sms",
+            "sender": "Royal Mail",
+            "senderDetail": "+44 7700 900218",
+            "time": "10:31",
+            "segments": [
+              {
+                "text": "Your parcel could not be delivered. Pay the £1.45 redelivery fee within 12 hours: royalmail-redeliver.info"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "Rush, Request and Real-looking. Delivery companies don't text you a random link asking for a fee."
+        },
+        {
+          "message": {
+            "app": "whatsapp",
+            "sender": "TS Cleopatra Cadets",
+            "senderDetail": "PO Lovatt",
+            "time": "17:05",
+            "segments": [
+              {
+                "text": "Reminder: parade night Friday 1900. PCS and a water bottle please."
+              }
+            ]
+          },
+          "answer": "right",
+          "explanation": "No rush, no reward, no request for anything. Just information from someone you know."
+        },
+        {
+          "message": {
+            "app": "tiktok",
+            "sender": "giveaway.official.real",
+            "time": "20:44",
+            "segments": [
+              {
+                "text": "YOU WON the iPhone giveaway!! Just pay £2.99 delivery and send your address to claim"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "Reward and Request. A free phone that costs you money, from an account calling itself official."
+        },
+        {
+          "message": {
+            "app": "fortnite",
+            "sender": "VBucksGen",
+            "time": "18:12",
+            "segments": [
+              {
+                "text": "Free V-Bucks generator. Enter your username and password and get 13,500 V-Bucks instantly."
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "V-Bucks generators don't exist. Typing your password in is how accounts get stolen."
+        },
+        {
+          "message": {
+            "app": "email",
+            "sender": "Your school",
+            "senderDetail": "office@yourschool.sch.uk",
+            "subject": "Parents' evening",
+            "time": "09:00",
+            "segments": [
+              {
+                "text": "Parents' evening bookings are now open. Please book through the school app as usual."
+              }
+            ]
+          },
+          "answer": "right",
+          "explanation": "No link, no rush, and it tells you to use the app you already have. That's what real messages look like."
+        },
+        {
+          "message": {
+            "app": "snapchat",
+            "sender": "Mia",
+            "time": "22:17",
+            "segments": [
+              {
+                "text": "omg is this you in this video?? bit.ly/3xQ7vid"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "A classic from a hacked account. The link steals your login. Check with Mia another way."
+        },
+        {
+          "message": {
+            "app": "sms",
+            "sender": "Roblox",
+            "time": "19:20",
+            "segments": [
+              {
+                "text": "Your verification code is 482 913. Don't share this code with anyone."
+              }
+            ]
+          },
+          "answer": "right",
+          "explanation": "Legit, IF you just asked for it. If you didn't, someone is trying to get into your account. Never share it."
+        },
+        {
+          "message": {
+            "app": "discord",
+            "sender": "skinz_trader",
+            "senderDetail": "Friend request",
+            "time": "16:55",
+            "segments": [
+              {
+                "text": "hey saw u in the server, wanna trade skins? I'll send u a rare one first so u know I'm legit"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "A stranger offering you something first to build trust. Gifts from people you don't know usually come with strings."
+        }
+      ],
+      "notes": "BAIT OR LEGIT\nOne message at a time. Give them a few seconds to swipe, then click to reveal the room's split and the answer.\nGood ones to pause on:\nThe parade night message: legit. Not everything is a scam. The skill is checking, not panicking.\nThe verification code: legit only if you asked for it. If a code turns up out of nowhere, someone is trying your account.\nThe Discord trader: this is the bridge into the second half about strangers."
+    },
+    {
+      "id": "scam-factory-brief",
+      "type": "content",
+      "layout": "rows",
+      "title": "Scam Factory",
+      "subtitle": "Your team are the scammers now",
+      "items": [
+        {
+          "icon": "pen-line",
+          "heading": "Write the most convincing scam you can",
+          "body": "Text, game message, DM or email. One phone per team types it."
+        },
+        {
+          "icon": "list-checks",
+          "heading": "Use as many Rs as you can",
+          "body": "Rush, Reward, Request, Real-looking. One point per R."
+        },
+        {
+          "icon": "trophy",
+          "heading": "Most convincing scam wins a bonus point",
+          "body": "The room votes at the end."
+        }
+      ],
+      "banner": {
+        "lead": "Keep it clean.",
+        "text": "Made-up names only, nobody real."
+      },
+      "notes": "SCAM FACTORY BRIEF\nEach team picks one phone to type on. That phone will show the entry box on the next step.\nSay: \"The best way to spot a scam is to know how they're built. You've got 8 minutes.\"\nRemind them: no real people's names, nothing about anyone in the room."
+    },
+    {
+      "id": "scam-factory",
+      "type": "submit",
+      "title": "Scam Factory",
+      "subtitle": "8 minutes. One entry per team",
+      "prompt": "Write your scam message",
+      "perTeam": true,
+      "maxLength": 280,
+      "seconds": 480,
+      "hint": [
+        "Rush: hurry them up",
+        "Reward: a prize or a threat",
+        "Request: what do you want from them?",
+        "Real-looking: who are you pretending to be?"
+      ],
+      "scored": false,
+      "notes": "SCAM FACTORY\nTimer runs on screen. Volunteers walk round and help teams that are stuck.\nWhen the timer ends, go through the entries on the wall one at a time. For each: ask the room which Rs they can spot, and give the team a point per R on the scoreboard.\nThen a quick hands-up vote for the most convincing scam: bonus point.\nIf you're short on time, do the Rs for every entry and skip the vote."
+    },
+    {
+      "id": "scores-1",
+      "type": "scoreboard",
+      "mode": "live",
+      "title": "Scores so far",
+      "notes": "SCOREBOARD\nAdd the Scam Factory points: click or tap + and -, or press the team number (Shift + number to take one off).\nThen move on to the second half: people you don't know."
+    },
+    {
+      "id": "whos-there",
+      "type": "flip",
+      "title": "Who's really there?",
+      "front": {
+        "heading": "Jake, 14",
+        "lines": [
+          "Harrogate",
+          "Loves Fortnite and football",
+          "Plays most evenings"
+        ]
+      },
+      "back": {
+        "heading": "Could be anyone",
+        "lines": [
+          "Anyone can type a name, an age and a photo.",
+          "You can't see who's actually typing.",
+          "Online, people are who they say they are only when you know them in real life."
+        ]
+      },
+      "notes": "WHO'S REALLY THERE\nShow the profile first. Ask: \"Would you accept a friend request from Jake?\" Lots will say yes. Fair enough, he seems normal.\nClick to flip.\nSay: \"That profile took 30 seconds to make. It could be a 14-year-old called Jake. It could be anyone. Most people online are fine, but you can't tell from a profile.\""
+    },
+    {
+      "id": "warning-signs",
+      "type": "content",
+      "layout": "grid",
+      "title": "Warning signs",
+      "subtitle": "When someone you don't know in real life starts to",
+      "items": [
+        {
+          "icon": "heart",
+          "heading": "Pile on the compliments",
+          "body": "Lots of flattery, very quickly."
+        },
+        {
+          "icon": "gift",
+          "heading": "Offer gifts",
+          "body": "Free skins, game currency, money."
+        },
+        {
+          "icon": "message-circle-more",
+          "heading": "Move you to another app",
+          "body": "\"Add me on Snap, it's easier.\""
+        },
+        {
+          "icon": "lock",
+          "heading": "Ask you to keep secrets",
+          "body": "\"Don't tell anyone about this.\""
+        },
+        {
+          "icon": "map-pin",
+          "heading": "Ask personal questions",
+          "body": "Your age, school, where you live, photos."
+        },
+        {
+          "icon": "triangle-alert",
+          "heading": "Push when you say no",
+          "body": "Getting annoyed, guilt-tripping, pressure."
+        }
+      ],
+      "banner": {
+        "lead": "Don't reply. Block. Report. Tell.",
+        "text": "Every time."
+      },
+      "notes": "WARNING SIGNS\nGo through the six. Keep it matter-of-fact.\nSay: \"On their own, some of these can be innocent. Together, or when they build up, that's a red flag.\"\nKey message: if it happens, don't reply, block, report, and tell an adult you trust. You won't be in trouble, even if you've already replied or sent something."
+    },
+    {
+      "id": "red-flag-chat",
+      "type": "chat-reaction",
+      "title": "Red flag",
+      "subtitle": "Hit the red flag the moment you spot a warning sign",
+      "app": "fortnite",
+      "contact": {
+        "name": "Kai_14",
+        "initial": "K"
+      },
+      "scored": false,
+      "script": [
+        {
+          "from": "them",
+          "text": "gg that last round was insane"
+        },
+        {
+          "from": "them",
+          "text": "ur actually cracked, way better than my squad",
+          "flag": "Lots of compliments, very quickly. Flattery builds trust fast."
+        },
+        {
+          "from": "you",
+          "text": "haha thanks"
+        },
+        {
+          "from": "them",
+          "text": "wanna duo tomorrow?"
+        },
+        {
+          "from": "you",
+          "text": "yeah ok"
+        },
+        {
+          "from": "them",
+          "text": "I can gift u the new skin if u want, I've got loads of v-bucks",
+          "flag": "A gift from someone you don't know. Gifts make you feel you owe them."
+        },
+        {
+          "vote": {
+            "question": "Kai offers you a free skin. What do you do?",
+            "options": [
+              "Accept it",
+              "Say no thanks",
+              "Tell an adult"
+            ],
+            "best": 1,
+            "why": "Say no thanks. And if Kai keeps pushing, tell an adult. Gifts from strangers come with strings."
+          }
+        },
+        {
+          "from": "them",
+          "text": "how old r u btw? what school u go to",
+          "flag": "Personal questions. Your age and school tell them who you are and where to find you."
+        },
+        {
+          "from": "them",
+          "text": "add me on snap, easier to chat there. whats ur @",
+          "flag": "Moving you to a private app, away from where other people can see."
+        },
+        {
+          "from": "them",
+          "text": "dont tell ur mates about the skin tho, they'll be jealous lol",
+          "flag": "Asking you to keep a secret. This is the biggest red flag of all."
+        },
+        {
+          "vote": {
+            "question": "What should you do now?",
+            "options": [
+              "Add Kai on Snapchat",
+              "Keep chatting but don't share anything",
+              "Don't reply. Block, report and tell someone"
+            ],
+            "best": 2,
+            "why": "Don't reply, block, report, tell. You don't owe Kai anything, and you won't be in trouble for telling."
+          }
+        }
+      ],
+      "notes": "RED FLAG CHAT\nPhones show a big red flag button. Click through one message at a time and watch the spikes.\nAfter each flagged message, click to show why it's a red flag. Ask who hit the flag and when.\nPoint out the build-up: each message on its own seems small. Together they form a pattern.\nOn the votes: give them a few seconds, then reveal.\nEnd with: \"Don't reply. Block. Report. Tell. And you will never be in trouble for telling us.\"\nIf anyone seems uncomfortable or goes quiet, check in with them quietly afterwards. If a cadet discloses something, follow the unit's safeguarding procedure."
+    },
+    {
+      "id": "lookout-challenge",
+      "type": "quiz",
+      "title": "Lookout Challenge",
+      "subtitle": "Fastest correct answers win the most points",
+      "scored": true,
+      "questions": [
+        {
+          "question": "\"Claim your prize in the next 5 minutes!\" Which R is that?",
+          "options": [
+            "Rush",
+            "Reward",
+            "Request",
+            "Real-looking"
+          ],
+          "correct": 0,
+          "why": "The time limit is the Rush. It's there to stop you thinking.",
+          "seconds": 15
+        },
+        {
+          "question": "Your mate's account asks you to send them a 6-digit code you just got. What's going on?",
+          "options": [
+            "They need a hand",
+            "Their account has probably been hacked",
+            "It's a glitch, send it"
+          ],
+          "correct": 1,
+          "why": "That code unlocks your account. Check with your mate another way, and never send it.",
+          "seconds": 20
+        },
+        {
+          "question": "If a message has the real company name and logo, it must be genuine.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct": 1,
+          "why": "Anyone can copy a name and logo. That's the Real-looking R.",
+          "seconds": 15
+        },
+        {
+          "question": "Someone you met in a game wants to move the chat to Snapchat. Best move?",
+          "options": [
+            "Add them, it's just easier",
+            "Say no and tell someone if they push",
+            "Give them your number instead"
+          ],
+          "correct": 1,
+          "why": "Moving you to a private app is a warning sign. Say no, and tell an adult if they keep pushing.",
+          "seconds": 20
+        },
+        {
+          "question": "Where can you forward a scam text for free?",
+          "options": [
+            "999",
+            "7726",
+            "0800 1111",
+            "101"
+          ],
+          "correct": 1,
+          "why": "7726 spells SPAM on a phone keypad. It reports the text to your mobile network.",
+          "seconds": 15
+        },
+        {
+          "question": "Someone online says they're 14. You can be sure that...",
+          "options": [
+            "They're 14",
+            "They're about your age",
+            "You can't be sure who they are"
+          ],
+          "correct": 2,
+          "why": "Anyone can type any age. You only really know people you know in real life.",
+          "seconds": 15
+        },
+        {
+          "question": "You clicked a dodgy link and typed in your password. What first?",
+          "options": [
+            "Keep quiet and hope",
+            "Change your password and tell an adult",
+            "Delete the app"
+          ],
+          "correct": 1,
+          "why": "Change the password straight away, turn on 2-step verification, and tell someone. The sooner the better.",
+          "seconds": 20
+        },
+        {
+          "question": "You'll get in trouble if you tell a volunteer you got tricked online.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct": 1,
+          "why": "Never. Scammers are good at what they do. Telling us is always the right thing.",
+          "seconds": 15
+        }
+      ],
+      "notes": "LOOKOUT CHALLENGE\nKahoot style. Phones show coloured buttons only, so they have to look up at the screen.\nAfter each question, read the 'why' out loud. That's the learning, the points are the fun.\nTeam points are the average of each team's players, so smaller teams aren't at a disadvantage."
+    },
+    {
+      "id": "final-scores",
+      "type": "scoreboard",
+      "mode": "final",
+      "title": "Final scores",
+      "notes": "FINAL SCORES\nClick to reveal teams from last to first. BZ to the winners."
+    },
+    {
+      "id": "takeaways",
+      "type": "content",
+      "layout": "cards",
+      "title": "Take these home",
+      "subtitle": "Two rules that cover almost everything",
+      "items": [
+        {
+          "icon": "search",
+          "heading": "Spot the 4 Rs",
+          "body": "Rush, Reward, Request, Real-looking. One R is enough to stop and check."
+        },
+        {
+          "icon": "shield-x",
+          "heading": "Don't reply. Block. Report. Tell.",
+          "body": "When someone you don't know makes you feel uneasy."
+        },
+        {
+          "icon": "users",
+          "heading": "You won't be in trouble",
+          "body": "Tell any volunteer or a trusted adult. Even if you've already clicked or replied."
+        }
+      ],
+      "banner": {
+        "lead": "If it feels off, it probably is.",
+        "text": "Trust that feeling."
+      },
+      "notes": "TAKEAWAYS\nRecap the two rules. Ask a cadet to say the 4 Rs from memory.\nRepeat: they will never be in trouble for telling a volunteer about something online."
+    },
+    {
+      "id": "help",
+      "type": "content",
+      "layout": "rows",
+      "title": "Where to get help",
+      "subtitle": "Take a photo of this screen",
+      "items": [
+        {
+          "icon": "user-round",
+          "heading": "Any volunteer here, or a trusted adult",
+          "body": "First stop for anything at all."
+        },
+        {
+          "icon": "message-square-warning",
+          "heading": "Scam text: forward it to 7726",
+          "body": "Free. It reports the text to your mobile network."
+        },
+        {
+          "icon": "mail-warning",
+          "heading": "Scam email: forward it to report@phishing.gov.uk",
+          "body": "Checked by the National Cyber Security Centre."
+        },
+        {
+          "icon": "shield-alert",
+          "heading": "Someone online making you feel unsafe: CEOP",
+          "body": "ceop.police.uk. Report someone, or talk to an adult first."
+        },
+        {
+          "icon": "phone",
+          "heading": "Childline: 0800 1111",
+          "body": "Free and confidential, any time, about anything."
+        }
+      ],
+      "banner": {
+        "lead": "Lost money?",
+        "text": "Tell a parent or carer. They can report it to Report Fraud."
+      },
+      "notes": "WHERE TO GET HELP\nSay: \"Take a photo of this.\"\n7726 spells SPAM on a keypad.\nCEOP is for when someone online makes them feel unsafe or asks for anything sexual. Talking to a trusted adult first is fine.\nReport Fraud replaced Action Fraud in December 2025. A parent or carer reports there if money has been lost."
+    },
+    {
+      "id": "phones-out",
+      "type": "checklist",
+      "title": "Lock it down",
+      "subtitle": "Open an app you use and find these",
+      "items": [
+        {
+          "icon": "ban",
+          "heading": "Block",
+          "body": "Find how to block someone."
+        },
+        {
+          "icon": "flag",
+          "heading": "Report",
+          "body": "Find how to report a message or account."
+        },
+        {
+          "icon": "user-check",
+          "heading": "Who can message you",
+          "body": "Set it to friends only."
+        },
+        {
+          "icon": "map-pin-off",
+          "heading": "Location sharing",
+          "body": "Check who can see where you are, and turn it off."
+        },
+        {
+          "icon": "key-round",
+          "heading": "2-step verification",
+          "body": "Turn it on, so a stolen password isn't enough."
+        }
+      ],
+      "notes": "PHONES OUT (cut this if short on time)\nCadets open the app they use most and find each setting. Volunteers walk round and help.\nSnapchat: Snap Map has a Ghost Mode that hides your location.\nEnd: \"BZ everyone. Remember: if it feels off, it probably is. And you can always tell us.\""
+    }
+  ]
+}

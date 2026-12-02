@@ -1,0 +1,357 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Minus, Plus, Play, WifiOff, Wifi, Users, Maximize, NotebookPen, RotateCcw, Square } from 'lucide-preact';
+import type { Session, Team, Player, Submission } from '../types';
+import { isInteractive } from '../types';
+import {
+  sessions, getSession, positions, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
+} from '../session';
+import * as live from '../live';
+import { useNow } from '../ui/useNow';
+import { StepView, type Ctx } from './Steps';
+
+import LOGO from '../assets/logo-white.png';
+const SAVE_KEY = 'muster-host-v1';
+
+interface Saved { sessionId: string; online: boolean; code: string; step: number; posIndex: number; teams: Team[]; at: number }
+
+const load = (): Saved | null => {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as Saved | null;
+    if (s && Date.now() - s.at < 6 * 3600 * 1000 && getSession(s.sessionId)) return s;
+  } catch { /* storage blocked */ }
+  return null;
+};
+const save = (s: Saved | null) => {
+  try { s ? localStorage.setItem(SAVE_KEY, JSON.stringify(s)) : localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+};
+
+export function HostApp() {
+  const [run, setRun] = useState<Saved | null>(null);
+  if (!run) return <Start onStart={setRun} />;
+  return <Presenter init={run} onExit={() => { save(null); setRun(null); }} />;
+}
+
+// =============== start screen ===============
+
+function Start({ onStart }: { onStart: (s: Saved) => void }) {
+  const [sid, setSid] = useState(sessions[0]?.id ?? '');
+  const session = getSession(sid);
+  const [teamCount, setTeamCount] = useState(4);
+  const [names, setNames] = useState<string[]>(DEFAULT_TEAM_NAMES);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const resume = useMemo(load, []);
+  const useTeams = !!session?.settings?.teams;
+
+  const teams = (): Team[] =>
+    useTeams ? names.slice(0, teamCount).map((n, i) => ({ id: `t${i + 1}`, name: n.trim() || `Team ${i + 1}`, adjust: 0 })) : [];
+
+  const startOffline = () => onStart({ sessionId: sid, online: false, code: '', step: 0, posIndex: 0, teams: teams(), at: Date.now() });
+
+  const startLive = async () => {
+    setBusy(true);
+    setMsg('Connecting...');
+    try {
+      await live.connect();
+      live.cleanupExpired();
+      const t = teams();
+      const code = await live.createGame(sid, t);
+      onStart({ sessionId: sid, online: true, code, step: 0, posIndex: 0, teams: t, at: Date.now() });
+    } catch (e: any) {
+      console.warn('Live start failed', e);
+      setBusy(false);
+      setMsg(e?.message === 'not-configured'
+        ? 'Phones are not set up yet (no Firebase config). Run without phones for now.'
+        : "Can't reach the internet service for phones. Run without phones: everything still works on the big screen.");
+    }
+  };
+
+  const doResume = async () => {
+    if (!resume) return;
+    if (resume.online) {
+      setBusy(true);
+      setMsg('Reconnecting...');
+      try { await live.connect(); } catch {
+        setMsg("Can't reconnect phones. Carrying on without them.");
+        onStart({ ...resume, online: false });
+        return;
+      }
+    }
+    onStart(resume);
+  };
+
+  return (
+    <div class="start">
+      <div class="start-inner">
+        <img class="brand" src={LOGO} alt="Sea Cadets" />
+        <h1>Muster</h1>
+        <p class="lead">Pick a session, set up teams, then start.</p>
+
+        {resume && (
+          <div class="card">
+            <h2>Carry on where you left off?</h2>
+            <p>{getSession(resume.sessionId)?.title}, step {resume.step + 1}{resume.online ? `, game ${resume.code}` : ', no phones'}.</p>
+            <div class="row" style={{ marginTop: 12 }}>
+              <button class="btn dark" disabled={busy} onClick={doResume}><RotateCcw />Resume</button>
+              <button class="btn light" style={{ outline: '2px solid #0A2C5A' }} disabled={busy} onClick={() => { if (resume.online) live.connect().then(() => live.hostWrite.end(resume.code)).catch(() => {}); save(null); location.reload(); }}>Start fresh</button>
+            </div>
+          </div>
+        )}
+
+        {sessions.map((s) => (
+          <button key={s.id} class={`sess ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
+            <div>
+              <h2 style={{ margin: 0, color: '#0A2C5A', fontSize: 22 }}>{s.title}</h2>
+              <p style={{ margin: '4px 0 0', fontSize: 16 }}>{s.description}</p>
+              <div class="meta">{s.steps.length} steps{s.durationMinutes ? `, ${s.durationMinutes} minutes` : ''}</div>
+            </div>
+          </button>
+        ))}
+
+        {useTeams && (
+          <div class="card">
+            <h2>Teams</h2>
+            <div class="row">
+              <p>How many teams?</p>
+              <div class="stepper">
+                <button aria-label="Fewer teams" onClick={() => setTeamCount(Math.max(2, teamCount - 1))}><Minus /></button>
+                <b>{teamCount}</b>
+                <button aria-label="More teams" onClick={() => setTeamCount(Math.min(6, teamCount + 1))}><Plus /></button>
+              </div>
+            </div>
+            <div class="team-edit">
+              {names.slice(0, teamCount).map((n, i) => (
+                <label key={i}>
+                  <span class="badge">{i + 1}</span>
+                  <input class="field" value={n} maxLength={16} onInput={(e) => {
+                    const next = [...names]; next[i] = (e.target as HTMLInputElement).value; setNames(next);
+                  }} />
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="row">
+          <button class="btn primary" disabled={busy || !session} onClick={startLive}><Users />Start with phones</button>
+          <button class="btn dark" disabled={busy || !session} onClick={startOffline}><WifiOff />Run without phones</button>
+        </div>
+        {msg && <div class="msg">{msg}</div>}
+
+        <div class="card">
+          <h2>Controls</h2>
+          <div class="keys">
+            <div><kbd>Right</kbd> <kbd>Space</kbd> <kbd>Page Down</kbd> next</div>
+            <div><kbd>Left</kbd> <kbd>Page Up</kbd> back</div>
+            <div>Swipe left or right on the touchscreen</div>
+            <div>Tap the left or right edge of the slide</div>
+            <div><kbd>N</kbd> presenter notes</div>
+            <div><kbd>F</kbd> fullscreen</div>
+            <div><kbd>1</kbd> to <kbd>6</kbd> add points to a team</div>
+            <div><kbd>Shift</kbd> + <kbd>1</kbd> to <kbd>6</kbd> take points away</div>
+            <div><kbd>Esc</kbd> menu, end the session</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =============== presenter ===============
+
+function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
+  const session = getSession(init.sessionId) as Session;
+  const [online, setOnline] = useState(init.online);
+  const code = init.code;
+  const [step, setStep] = useState(init.step);
+  const [posIndex, setPosIndex] = useState(init.posIndex);
+  const [teams, setTeams] = useState<Team[]>(init.teams);
+  const [notes, setNotes] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [connected, setConnected] = useState(true);
+  const [game, setGame] = useState<live.GameData | null>(null);
+  const [openedAt, setOpenedAt] = useState(Date.now());
+
+  const s = session.steps[step];
+  const pos = positions(s, teams.length);
+  const p = pos[Math.min(posIndex, pos.length - 1)];
+
+  // live data
+  useEffect(() => {
+    if (!online) return;
+    const off1 = live.watchGame(code, setGame);
+    const off2 = live.onConnected(setConnected);
+    return () => { off1(); off2(); };
+  }, [online, code]);
+
+  // host is the source of truth: publish every move, even if the write queues offline
+  useEffect(() => {
+    setOpenedAt(Date.now());
+    save({ sessionId: session.id, online, code, step, posIndex, teams, at: Date.now() });
+    if (!online) return;
+    live.hostWrite.state(code, { step, stepId: s.id, item: p.item, itemKey: String(p.item), phase: p.phase, sub: p.sub });
+    if (isInteractive(s.type) && p.phase === 'open' && p.sub === 0) live.hostWrite.opened(code, s.id, p.item);
+  }, [step, posIndex]);
+
+  useEffect(() => { save({ sessionId: session.id, online, code, step, posIndex, teams, at: Date.now() }); }, [teams]);
+
+  const players: Record<string, Player> = game?.players ?? {};
+  const opened: Opened | undefined = game?.opened;
+  const scores = useMemo(() => computeScores(session, game?.responses, opened), [game?.responses, opened]);
+  const tScores = teamScores(teams, players, scores);
+
+  // write player scores so phones can show their rank
+  const lastScores = useRef<Record<string, number>>({});
+  useEffect(() => {
+    if (!online) return;
+    const changed: Record<string, number> = {};
+    for (const uid of Object.keys(players)) {
+      const v = scores[uid] ?? 0;
+      if (players[uid].score !== v && lastScores.current[uid] !== v) changed[uid] = v;
+    }
+    if (Object.keys(changed).length) {
+      Object.assign(lastScores.current, changed);
+      live.hostWrite.scores(code, changed);
+    }
+  }, [scores, players]);
+
+  const next = () => {
+    if (posIndex < pos.length - 1) setPosIndex(posIndex + 1);
+    else if (step < session.steps.length - 1) { setStep(step + 1); setPosIndex(0); }
+  };
+  const back = () => {
+    if (posIndex > 0) setPosIndex(posIndex - 1);
+    else if (step > 0) {
+      const prev = session.steps[step - 1];
+      setStep(step - 1);
+      setPosIndex(positions(prev, teams.length).length - 1);
+    }
+  };
+  const adjust = (teamId: string, delta: number) => {
+    setTeams((ts) => ts.map((t) => {
+      if (t.id !== teamId) return t;
+      const adj = (t.adjust ?? 0) + delta;
+      if (online) live.hostWrite.adjust(code, teamId, adj);
+      return { ...t, adjust: adj };
+    }));
+  };
+
+  const boardShown = s.type === 'scoreboard' && s.mode === 'live' || (s.type === 'quiz' && p.sub === 2 && !online);
+
+  // keyboard
+  const keyRef = useRef<((e: KeyboardEvent) => void) | null>(null);
+  keyRef.current = (e: KeyboardEvent) => {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    const k = e.key;
+    if (menu) { if (k === 'Escape') setMenu(false); return; }
+    if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); next(); return; }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); back(); return; }
+    if (k === 'n' || k === 'N') { setNotes((v) => !v); return; }
+    if (k === 'f' || k === 'F') { toggleFs(); return; }
+    if (k === 'Escape') { setMenu(true); return; }
+    const m = /^Digit([1-6])$/.exec(e.code);
+    if (m && boardShown) {
+      const t = teams[Number(m[1]) - 1];
+      if (t) { e.preventDefault(); adjust(t.id, e.shiftKey ? -MANUAL_POINT : MANUAL_POINT); }
+    }
+  };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keyRef.current?.(e);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+
+  // swipe
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
+  const onTouchEnd = (e: TouchEvent) => {
+    const st = touch.current; touch.current = null;
+    if (!st) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : back)();
+  };
+
+  const now = useNow(['timer', 'quiz', 'submit'].includes(s.type), 250);
+  const joinUrl = useMemo(() => {
+    const u = new URL('../', location.href);
+    u.search = `?code=${code}`;
+    u.hash = '';
+    return u.href;
+  }, [code]);
+
+  const ctx: Ctx = {
+    step: s, pos: p, online, code, joinUrl, players, teams, teamScores: tScores, scores,
+    responses: game?.responses?.[s.id] ?? {},
+    submissions: (game?.submissions?.[s.id] ?? {}) as Record<string, Submission>,
+    openedAt, now,
+    adjust,
+    hide: (id, hidden) => online && live.hostWrite.hide(code, s.id, id, hidden),
+    removePlayer: (uid) => online && live.hostWrite.removePlayer(code, uid),
+  };
+
+  const strap = session.settings?.strap;
+  const playerCount = Object.values(players).filter((x) => !x.removed && x.nick).length;
+  const nextStep = session.steps[step + 1];
+
+  return (
+    <div class="viewport" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div class="stage" data-step={s.id} data-type={s.type} data-item={p.item} data-phase={p.phase} data-sub={p.sub}>
+        <StepView ctx={ctx} key={s.id} />
+        <img class="logo" src={LOGO} alt="" />
+        {strap && <div class="strap"><b>{strap.label}</b><span>{strap.text}</span></div>}
+        <div class="hud">
+          {online ? (
+            <button class={`chip ${connected ? '' : 'warn'}`} style={{ border: 0 }} onClick={() => setMenu(true)}>
+              {connected ? <Wifi /> : <WifiOff />}{code} · {playerCount}
+            </button>
+          ) : (
+            <button class="chip" style={{ border: 0 }} onClick={() => setMenu(true)}><WifiOff />No phones</button>
+          )}
+        </div>
+        <button class="navzone l" aria-label="Back" onClick={back} />
+        <button class="navzone r" aria-label="Next" onClick={next} />
+        <div class="progress"><div style={{ width: `${((step + 1) / session.steps.length) * 100}%` }} /></div>
+      </div>
+
+      {notes && (
+        <div class="notes" onClick={(e) => e.stopPropagation()}>
+          <div class="nt">
+            <span>STEP {step + 1} OF {session.steps.length} · CLICK {posIndex + 1} OF {pos.length}</span>
+            <span>{nextStep ? `NEXT: ${nextStep.title}` : 'LAST STEP'}</span>
+          </div>
+          {s.notes}
+        </div>
+      )}
+
+      {menu && (
+        <div class="menu" onClick={() => setMenu(false)}>
+          <div class="card" onClick={(e) => e.stopPropagation()}>
+            <h3>{session.title}</h3>
+            <p>
+              Step {step + 1} of {session.steps.length}.{' '}
+              {online ? `Game ${code}, ${playerCount} players${connected ? '' : '. Connection lost, carrying on. Phones catch up when it returns.'}` : 'Running without phones.'}
+            </p>
+            <div class="row">
+              <button class="btn dark" onClick={() => { setNotes((v) => !v); setMenu(false); }}><NotebookPen />Notes</button>
+              <button class="btn dark" onClick={() => { toggleFs(); setMenu(false); }}><Maximize />Fullscreen</button>
+              {online && <button class="btn dark" onClick={() => { setOnline(false); setMenu(false); }}><WifiOff />Carry on without phones</button>}
+            </div>
+            <div class="row">
+              <button class="btn primary" onClick={() => setMenu(false)}><Play />Back to the session</button>
+              <button class="btn light" style={{ outline: '2px solid #0A2C5A' }} onClick={() => { if (online) live.hostWrite.end(code); onExit(); }}><Square />End session</button>
+            </div>
+            {online && <p style={{ fontSize: 14 }}>Ending deletes this game and everything players sent.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function toggleFs() {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch { /* not supported */ }
+}

@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      ".indexOn": ["expiresAt"],
+      ".read": "auth != null && query.orderByChild == 'expiresAt' && query.endAt <= now",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid) || data.child('hostUid').val() == auth.uid || (data.exists() && !newData.exists() && data.child('expiresAt').val() < now))",
+        ".validate": "$code.matches(/^[0-9]{4}$/)",
+        "players": {
+          "$uid": {
+            "nick": {
+              ".write": "auth != null && auth.uid == $uid && root.child('games/' + $code + '/hostUid').exists() && !root.child('games/' + $code + '/players/' + $uid + '/removed').exists()",
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "teamId": {
+              ".write": "auth != null && auth.uid == $uid && root.child('games/' + $code + '/hostUid').exists() && !root.child('games/' + $code + '/players/' + $uid + '/removed').exists()",
+              ".validate": "newData.isString() && root.child('games/' + $code + '/teams/' + newData.val()).exists()"
+            },
+            "joinedAt": {
+              ".write": "auth != null && auth.uid == $uid && root.child('games/' + $code + '/hostUid').exists()",
+              ".validate": "newData.val() == now"
+            },
+            "score": { ".validate": "newData.isNumber()" },
+            "removed": { ".validate": "newData.isBoolean()" }
+          }
+        },
+        "responses": {
+          "$stepId": {
+            "$item": {
+              "$uid": {
+                ".write": "auth != null && auth.uid == $uid && root.child('games/' + $code + '/players/' + $uid + '/nick').exists() && !root.child('games/' + $code + '/players/' + $uid + '/removed').exists() && root.child('games/' + $code + '/state/stepId').val() == $stepId && root.child('games/' + $code + '/state/itemKey').val() == $item && root.child('games/' + $code + '/state/phase').val() == 'open'",
+                ".validate": "newData.hasChild('at') && newData.child('at').val() == now"
+              }
+            }
+          }
+        },
+        "submissions": {
+          "$stepId": {
+            "$id": {
+              ".write": "auth != null && newData.child('uid').val() == auth.uid && !data.child('hidden').exists() && root.child('games/' + $code + '/players/' + auth.uid + '/nick').exists() && !root.child('games/' + $code + '/players/' + auth.uid + '/removed').exists() && root.child('games/' + $code + '/state/stepId').val() == $stepId && root.child('games/' + $code + '/state/phase').val() == 'open' && ($id == auth.uid || root.child('games/' + $code + '/players/' + auth.uid + '/teamId').val() == $id)",
+              "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280" },
+              "hidden": { ".validate": "newData.isBoolean()" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
