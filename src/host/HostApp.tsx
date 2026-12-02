@@ -137,6 +137,7 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
           <button class="btn dark" disabled={busy || !session} onClick={startOffline}><WifiOff />Run without phones</button>
         </div>
         {msg && <div class="msg">{msg}</div>}
+        <a class="build-link" href="../builder/">Build or edit a session</a>
 
         <div class="card">
           <h2>Controls</h2>

@@ -5,6 +5,7 @@ cadets join on their phones for quizzes, word clouds, polls and activities.
 
 - Big screen (host): `/host/`
 - Phones (players): `/` (or scan the QR code on the join step)
+- Session builder: `/builder/` (edit, preview, check and download session files)
 
 Read `MUSTER_BRIEF.md` for the full brief and `SESSION_FORMAT.md` for the session file format.
 
@@ -18,6 +19,20 @@ npm run build        # production build into dist/
 ```
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+
+## Making a new session
+
+Two ways, both produce a file for `sessions/`:
+
+1. **Builder** (`/builder/`): open an existing session or start new, edit each step in a form, see it
+   on a big-screen preview, and fix anything in the problem list. Work saves in the browser as you go.
+   Download the `.json`, put it in `sessions/` and push. Push again to deploy and it appears in the
+   host's session list.
+2. **Claude**: the `muster-session` skill (`.claude/skills/muster-session/SKILL.md`) tells Claude how
+   to write a session: brief, timings, house style, checks. Ask Claude Code in this repo for a session
+   on a topic.
+
+`npm run check` validates every file and prints a rough length in minutes.
 
 ## No phones, no internet
 
@@ -71,4 +86,6 @@ VITE_EMULATOR=1 npm run dev
 - `src/session.ts`: positions within each step, scoring, word filter
 - `src/live.ts`: Firebase (optional at every point)
 - `database.rules.json`: Realtime Database security rules
+- `src/builder/`: session builder (`fields.ts` describes the form for each step type)
+- `src/validate.js`: session checks and timing estimates, shared by the builder and `npm run check`
 - `scripts/check-sessions.mjs`: session validator

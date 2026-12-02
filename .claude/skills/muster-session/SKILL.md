@@ -1,0 +1,62 @@
+---
+name: muster-session
+description: Write or edit a Muster session file (sessions/*.json) for TS Cleopatra Sea Cadets. Use when asked to make a new Muster session, lesson, quiz or activity, or to change an existing one.
+---
+
+# Writing a Muster session
+
+A session is one JSON file in `sessions/`. `SESSION_FORMAT.md` is the contract. Read it in full
+before writing, and read `sessions/online-safety.json` as the worked example of tone, pacing and notes.
+
+## 1. Pin down the brief
+
+Get these before writing (ask once, in one message, only for what is missing):
+- Topic and the 2 or 3 things cadets should leave knowing
+- Length in minutes (default 45) and age range (default cadets 10 to 18)
+- Teams or individuals (default teams)
+- Phones or not. Every session must still run with no phones and no internet.
+
+## 2. Plan the timings
+
+Rough minutes per step, use these to fit the length:
+- cover + join: 3 to 4
+- content slide: 2 to 4
+- word-cloud or poll: 2
+- find-it: 2 to 3 each
+- swipe-sort: about 40 seconds per item
+- quiz: about 45 seconds per question
+- chat-reaction: about 25 seconds per line
+- submit (team task): its timer plus 2 to 3 to judge
+- scoreboard: 1
+
+Shape that works: hook, teach, practise (find-it, swipe), make (submit), second topic, quiz, final
+scores, takeaways, where to get help. Put a scoreboard after the first half and a final one near the end.
+Mark one step at the end "(cut this if short on time)" in its notes.
+
+## 3. Rules for the content
+
+- Sea Cadets voice: plain, short, sentence case, no em dashes, no emoji. British spelling.
+- Titles have no full stop. Subtitles are one line.
+- Notes: first line is the step name in CAPS, then what to do, then "Say:" lines.
+- Realistic for cadets: staff message cadets through Stack TeamApp, never WhatsApp or text.
+  Never use a real cadet's or volunteer's details, or real people from the unit.
+- Mock messages imitate an app's style but never use real logos. Web addresses are plain text.
+- find-it: at least 2 untagged decoy parts per message, so tapping everything scores badly.
+  Each tag needs an explanation. Players get one pick per tag.
+- Mix easy and hard. Include some legit messages in swipe-sort so the lesson is "check", not "panic".
+- quiz: 2 or 4 options per question, never 3. True or False is fine. 15 to 20 seconds each.
+- submit: `perTeam: true`, a timer, and hints. The host picks the best entry for `bestPoints` (default 1000).
+- Icons are lucide icon names (lucide.dev), kebab-case.
+- Safeguarding steps (help, where to report) go at the end and stay display-only.
+
+## 4. Check and preview
+
+1. `npm run check` must print `ok`. Fix every error.
+2. `npm run dev`, open `/host/`, pick the session, "Run without phones", and click through every step.
+   Nothing should overflow or need scrolling.
+3. If phones matter, test with "Start with phones" and a phone on the join QR code.
+
+## 5. Ship
+
+If you changed `SESSION_FORMAT.md` or added a field, update the player too (and the reverse).
+Commit to main. Pushing deploys GitHub Pages, and the new session appears in the host's session picker.

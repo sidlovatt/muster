@@ -36,6 +36,7 @@ export default defineConfig({
       input: {
         play: resolve(import.meta.dirname, 'index.html'),
         host: resolve(import.meta.dirname, 'host/index.html'),
+        builder: resolve(import.meta.dirname, 'builder/index.html'),
       },
     },
   },
