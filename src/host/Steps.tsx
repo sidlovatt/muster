@@ -391,7 +391,8 @@ function WordCloud({ step, ctx }: { step: WordCloudStep; ctx: Ctx }) {
 function FindIt({ step, ctx }: { step: FindItStep; ctx: Ctx }) {
   const answers = answersFor(ctx, 0);
   const heat: Record<string, number> = {};
-  if (ctx.pos.phase === 'open') {
+  // Heat map only after the step closes, so nobody copies the room.
+  if (ctx.pos.phase !== 'open') {
     for (const [, a] of answers) for (const [k, on] of Object.entries(a?.taps ?? {})) if (on) heat[k] = (heat[k] ?? 0) + 1;
   }
   const revealed = step.tags.slice(0, ctx.pos.sub);
@@ -403,7 +404,7 @@ function FindIt({ step, ctx }: { step: FindItStep; ctx: Ctx }) {
       <div class="side">
         {ctx.pos.phase === 'open' ? (
           <>
-            <div class="reveal-line">{ctx.online ? 'Tap anything that looks suspicious.' : 'What looks suspicious? Hands up.'}</div>
+            <div class="reveal-line">{ctx.online ? `Pick the ${step.tags.length} parts that look most suspicious.` : `Find ${step.tags.length} warning signs. Hands up.`}</div>
             {ctx.online && <div class="live-count"><b>{done}</b> done of {activePlayers(ctx).length}</div>}
             <div class="tag-list">{step.tags.map((t) => <span class="t" key={t}>{tagName(t)}</span>)}</div>
           </>

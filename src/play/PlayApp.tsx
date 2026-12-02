@@ -4,7 +4,7 @@ import type {
   Session, Step, FindItStep, SwipeSortStep, SubmitStep, ChatReactionStep, QuizStep, WordCloudStep, PollStep,
 } from '../types';
 import {
-  getSession, cleanNick, isRude, findItPoints, quizAnswerPoints, teamScores,
+  getSession, cleanNick, isRude, findItPoints, findItLimit, quizAnswerPoints, teamScores,
 } from '../session';
 import * as live from '../live';
 import { MockPhone } from '../ui/MockPhone';
@@ -292,14 +292,18 @@ function FindItP({ step, ctx }: { step: FindItStep; ctx: PCtx }) {
     return <Centre icon={<Flag />} big={step.scored ? `+${pts}` : 'Locked in'} sub="Watch the big screen to see what you found." />;
   }
   if (done) return <Locked text="Done" />;
+  const limit = findItLimit(step);
+  const left = limit - Object.values(taps).filter(Boolean).length;
   const toggle = (k: string) => {
+    if (!taps[k] && left <= 0) return;
     const next = { ...taps, [k]: !taps[k] };
     setTaps(next);
     ctx.send({ taps: next });
   };
   return (
     <main class="p-main p-find">
-      <p class="p-sub">Tap the parts that look suspicious. Tap again to undo. Include the sender if it looks off.</p>
+      <p class="p-sub">Pick the {limit} parts that look most suspicious. The sender counts too. Wrong picks lose points. Tap again to undo.</p>
+      <div class={`p-left ${left === 0 ? 'none' : ''}`}>{left === 0 ? 'No picks left' : `${left} ${left === 1 ? 'pick' : 'picks'} left`}</div>
       <MockPhone message={step.message} seg={{ taps, onTap: toggle }} />
       <button class="p-btn" onClick={() => ctx.send({ taps, done: true })}><Check />Done</button>
     </main>

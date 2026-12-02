@@ -94,7 +94,7 @@
       "id": "find-giveaway",
       "type": "find-it",
       "title": "Find the Rs",
-      "subtitle": "Tap the parts of the message you think are suspicious",
+      "subtitle": "Pick the parts you think are suspicious",
       "scored": true,
       "message": {
         "app": "roblox",
@@ -104,7 +104,10 @@
         "time": "16:20",
         "segments": [
           {
-            "text": "Congrats! "
+            "text": "Hi! Thanks for being one of our most loyal players this year."
+          },
+          {
+            "text": " "
           },
           {
             "text": "You've been picked for 10,000 free Robux.",
@@ -123,6 +126,12 @@
           {
             "text": "Log in at robIox-rewards.xyz to verify your account.",
             "tag": "request"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Have a great day and happy gaming!"
           }
         ]
       },
@@ -138,7 +147,7 @@
         "request": "This is the trap. Logging in on that site hands them your password.",
         "real-looking": "R-zero-blox, not Roblox. And robIox uses a capital I instead of an L. Look closely."
       },
-      "notes": "FIND IT 1: GIVEAWAY\nPhones show the message. Give them about 30 seconds to tap. Watch the heat map build on screen.\nClick to reveal each R in turn and read the explanation.\nAsk: \"Who spotted the sender name? The zero instead of an O?\" Usually very few did. That's the point: real-looking is the hardest R to spot."
+      "notes": "FIND IT 1: GIVEAWAY\nPhones show the message. Each phone gets one pick per warning sign, so tapping everything doesn't work. Wrong picks lose points. Give them about 30 seconds.\nThe heat map shows after you close it, so nobody copies the room.\nClick to reveal each R in turn and read the explanation.\nAsk: \"Who spotted the sender name? The zero instead of an O?\" Usually very few did. That's the point: real-looking is the hardest R to spot."
     },
     {
       "id": "find-ban",
@@ -155,7 +164,10 @@
         "time": "07:45",
         "segments": [
           {
-            "text": "We have received reports that your account broke our rules. "
+            "text": "Hi, we have received reports that your account broke our Community Guidelines."
+          },
+          {
+            "text": " "
           },
           {
             "text": "Your account and all your streaks will be deleted",
@@ -169,11 +181,23 @@
             "tag": "rush"
           },
           {
-            "text": " To appeal, "
+            "text": " "
           },
           {
-            "text": "reply with your username, password and the code we just texted you.",
+            "text": "If you think this is a mistake, you can appeal."
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "To appeal, reply with your username, password and the code we just texted you.",
             "tag": "request"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Thanks, the Snapchat Safety Team"
           }
         ]
       },
@@ -204,7 +228,16 @@
         "time": "21:13",
         "segments": [
           {
-            "text": "hey sorry random q. "
+            "text": "hey sorry random q."
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "how was cadets btw?"
+          },
+          {
+            "text": " "
           },
           {
             "text": "I've sent a 6 digit code to your phone by accident, can u send it me?",
@@ -218,7 +251,10 @@
             "tag": "rush"
           },
           {
-            "text": " ty"
+            "text": " "
+          },
+          {
+            "text": "ty"
           }
         ],
         "senderTag": "real-looking"
@@ -234,6 +270,63 @@
         "real-looking": "It really is Josh's account. Josh's account was hacked first. That's what makes this one so convincing."
       },
       "notes": "FIND IT 3: HACKED MATE\nThis one catches adults too.\nAfter the reveal: there's no Reward here. Not every scam uses all four.\nReal-looking: the sender name is the R. It genuinely is Josh's account, because Josh got hacked first.\nSay: \"If a friend asks for a code, money or something odd, check with them another way. Call them, or ask them in person.\""
+    },
+    {
+      "id": "find-alert",
+      "type": "find-it",
+      "title": "Find the Rs",
+      "subtitle": "Harder. Most of this one looks real",
+      "scored": true,
+      "message": {
+        "app": "email",
+        "sender": "Apple",
+        "senderDetail": "no-reply@apple-account-check.co",
+        "subject": "New sign-in to your Apple Account",
+        "time": "22:41",
+        "segments": [
+          {
+            "text": "Your Apple Account was used to sign in on a new iPhone near Leeds."
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "If this was you, you can ignore this email."
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "If it was not you, your account will be locked at midnight tonight.",
+            "tag": "rush"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Confirm your password and card details here:",
+            "tag": "request"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "appleid.apple.com.account-check.co",
+            "tag": "real-looking"
+          }
+        ]
+      },
+      "tags": [
+        "rush",
+        "request",
+        "real-looking"
+      ],
+      "explanations": {
+        "rush": "Real sign-in alerts never give you a deadline. Midnight tonight is there to panic you.",
+        "request": "No real company asks for your password and card details in an email.",
+        "real-looking": "Read web addresses from the right. This one ends in account-check.co, not apple.com. The sender address is fake too."
+      },
+      "notes": "FIND IT 4: SIGN-IN ALERT\nThe hard one. Real companies do send alerts like the first two lines, so those are fine.\nThe sender name Apple is a trap: anyone can set a display name. The clue is the address underneath and the link.\nTeach the trick: read a web address from the right. Whatever comes just before the first single slash is who you are really talking to.\nSay: \"If you get an alert like this, don't click. Open the app or settings yourself and check there.\""
     },
     {
       "id": "bait-or-legit",
@@ -340,6 +433,36 @@
         {
           "message": {
             "app": "sms",
+            "sender": "NatWest",
+            "senderDetail": "NatWest",
+            "time": "09:12",
+            "segments": [
+              {
+                "text": "We have noticed unusual activity on your card. If this was not you, call our fraud team now on 0161 555 0193."
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "Scam texts can land in the same thread as real ones from your bank. Never use a number in the message. Ring the number on the back of your card."
+        },
+        {
+          "message": {
+            "app": "email",
+            "sender": "Instagram",
+            "senderDetail": "security@mail.instagram.com",
+            "time": "20:30",
+            "segments": [
+              {
+                "text": "Someone tried to log in to your account from a new device. If this was you, ignore this email. If not, open the Instagram app and change your password."
+              }
+            ]
+          },
+          "answer": "right",
+          "explanation": "Real address, no link to log in, and it sends you to the app you already have. That is what a real alert looks like."
+        },
+        {
+          "message": {
+            "app": "sms",
             "sender": "Roblox",
             "time": "19:20",
             "segments": [
@@ -365,9 +488,24 @@
           },
           "answer": "left",
           "explanation": "A stranger offering you something first to build trust. Gifts from people you don't know usually come with strings."
+        },
+        {
+          "message": {
+            "app": "whatsapp",
+            "sender": "Dad",
+            "senderDetail": "+44 7700 900461",
+            "time": "18:47",
+            "segments": [
+              {
+                "text": "hi its dad, phone broke so this is my new number. a code is about to come to your phone, can u send it me? need it for the new phone"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "New number, then a request for a code. Call Dad on his old number or ask him in person before you send anything."
         }
       ],
-      "notes": "BAIT OR LEGIT\nOne message at a time. Give them a few seconds to swipe, then click to reveal the room's split and the answer.\nGood ones to pause on:\nThe parade night message: legit. Not everything is a scam. The skill is checking, not panicking.\nThe verification code: legit only if you asked for it. If a code turns up out of nowhere, someone is trying your account.\nThe Discord trader: this is the bridge into the second half about strangers."
+      "notes": "BAIT OR LEGIT\nOne message at a time. Give them a few seconds to swipe, then click to reveal the room's split and the answer.\nGood ones to pause on:\nThe parade night message: legit. Not everything is a scam. The skill is checking, not panicking.\nThe verification code: legit only if you asked for it. If a code turns up out of nowhere, someone is trying your account.\nThe Discord trader: this is the bridge into the second half about strangers.\nNatWest: harder. Banks do text about fraud, but the fix is always the same. Use the number on your card, never the one in the text.\nDad's new number: the same code trick as the hacked mate, aimed at families."
     },
     {
       "id": "scam-factory-brief",
@@ -667,6 +805,30 @@
           "correct": 1,
           "why": "Never. Scammers are good at what they do. Telling us is always the right thing.",
           "seconds": 15
+        },
+        {
+          "question": "Which web address really belongs to Roblox?",
+          "options": [
+            "roblox.com.login-help.net",
+            "roblox-com.net",
+            "www.roblox.com/login",
+            "rob1ox.com"
+          ],
+          "correct": 2,
+          "why": "Read it from the right. Just before the first single slash it has to say roblox.com.",
+          "seconds": 20
+        },
+        {
+          "question": "A friend's account sends you a link saying \"is this you??\". What's the best first step?",
+          "options": [
+            "Open it to check",
+            "Reply \"what is it?\"",
+            "Check with them another way",
+            "Forward it to warn people"
+          ],
+          "correct": 2,
+          "why": "Their account may be hacked. Call them, text them on another app, or ask them in person.",
+          "seconds": 20
         }
       ],
       "notes": "LOOKOUT CHALLENGE\nKahoot style. Phones show coloured buttons only, so they have to look up at the screen.\nAfter each question, read the 'why' out loud. That's the learning, the points are the fun.\nTeam points are the average of each team's players, so smaller teams aren't at a disadvantage."

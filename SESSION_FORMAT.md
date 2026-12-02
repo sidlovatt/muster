@@ -85,9 +85,12 @@ Optional `reveal`: a line shown on the next click.
 **`find-it`**: phones show a message; players tap the parts they think are suspicious.
 Fields: `message` (with tagged segments, see Message), `tags` (the tag ids to find, in reveal order),
 `explanations` { tagId: "why this is a warning sign" }.
-Big screen: during open, a live heat map (how many players tapped each segment). On reveal, tagged
-segments light up one tag per click with its explanation. Scored: +100 per correct tag tapped,
--50 per untagged segment tapped (minimum 0).
+Every non-blank segment and the sender are tappable and look the same on phones. Each player gets
+one pick per tag (`tags.length`), so tapping everything gains nothing. Include at least 2 untagged
+segments as decoys (the checker enforces this). Big screen: during open, the number done only.
+After open, a heat map (how many players picked each segment), then tagged segments light up one
+tag per click with its explanation. Scored: +100 per correct tag picked, -50 per untagged pick
+(minimum 0). More picks than allowed scores 0.
 
 **`swipe-sort`**: phones swipe each message left or right.
 Fields: `left` { label, icon }, `right` { label, icon },

@@ -127,7 +127,7 @@ body.host { overflow: hidden; background: var(--navy); }
 .seg.tap { cursor: pointer; }
 .seg.on { background: var(--yellow); color: var(--navy); box-shadow: 0 0 0 0.15em var(--yellow); }
 .seg.found { background: var(--yellow); color: var(--navy); box-shadow: 0 0 0 0.15em var(--yellow); font-weight: 700; }
-.sender-seg.found { background: var(--yellow); color: var(--navy); border-radius: 0.3em; padding: 0 0.3em; }
+.sender-seg.found { width: fit-content; max-width: 100%; box-sizing: border-box; background: var(--yellow); color: var(--navy); border-radius: 0.3em; padding: 0 0.3em; }
 .heat-n { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; margin: 0 0.25em; padding: 0 0.3em; border-radius: 99em; background: var(--navy); color: var(--white); font-size: 0.7em; font-weight: 700; vertical-align: middle; }
 
 /* phone + side panel layout */
@@ -366,7 +366,11 @@ textarea.p-input { min-height: 140px; resize: vertical; line-height: 1.4; }
 .p-words { display: flex; flex-wrap: wrap; gap: 8px; }
 .p-words span { background: var(--white); color: var(--navy); border-radius: 99px; padding: 8px 14px; font-size: 17px; font-weight: 700; }
 .p-find .phone { font-size: min(2.6vw, 11px); width: 100%; height: auto; min-height: 44vh; }
-.p-find .seg.tap { padding: 0.1em 0; }
+.p-find .seg.tap { padding: 0.1em 0.15em; background: #DDF3FA; color: var(--navy); box-shadow: 0 0 0 0.12em #9FDCEF; line-height: 1.9; }
+.p-find .name.seg.tap { display: inline-block; padding: 0 0.3em; color: var(--navy); }
+.p-find .seg.tap.on { background: var(--yellow); box-shadow: 0 0 0 0.15em var(--yellow); }
+.p-left { align-self: center; background: var(--navy); color: var(--white); border-radius: 99px; padding: 6px 16px; font-size: 17px; font-weight: 700; }
+.p-left.none { background: var(--yellow); color: var(--navy); }
 .p-result { border-radius: 20px; padding: 28px 20px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .p-result.good { background: var(--yellow); color: var(--navy); }
 .p-result.bad { background: var(--navy); color: var(--white); }

@@ -41,6 +41,8 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
         if (!tags.has(t)) err(f, `${w}: tag ${t} not used in the message`);
         if (!st.explanations?.[t]) err(f, `${w}: no explanation for tag ${t}`);
       }
+      const decoys = (st.message?.segments ?? []).filter((x) => !x.tag && x.text.trim()).length;
+      if (decoys < 2) err(f, `${w}: needs at least 2 untagged parts, so tapping everything doesn't work`);
     }
     if (st.type === 'swipe-sort') st.items?.forEach((it, j) => {
       msg(`${w} item ${j + 1}`, it.message);

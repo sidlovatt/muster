@@ -70,8 +70,12 @@ export function findItTaggedKeys(msg: Message): Record<string, string> {
   return out;
 }
 
+/** How many parts a player may pick: one per warning sign, so tapping everything gains nothing. */
+export const findItLimit = (step: FindItStep) => step.tags.length;
+
 export function findItPoints(step: FindItStep, taps: Record<string, boolean> | undefined) {
   if (!taps) return 0;
+  if (Object.values(taps).filter(Boolean).length > findItLimit(step)) return 0;
   const tagged = findItTaggedKeys(step.message);
   const found = new Set<string>();
   let wrong = 0;
