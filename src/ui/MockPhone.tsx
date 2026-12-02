@@ -4,7 +4,7 @@ import type { AppStyle, Message } from '../types';
 
 export const APP_LABEL: Record<AppStyle, string> = {
   sms: 'Messages', whatsapp: 'WhatsApp', snapchat: 'Snapchat', instagram: 'Instagram', tiktok: 'TikTok',
-  discord: 'Discord', roblox: 'Roblox', fortnite: 'Fortnite', email: 'Email',
+  discord: 'Discord', roblox: 'Roblox', fortnite: 'Fortnite', email: 'Email', teamapp: 'Stack TeamApp',
 };
 const styleOf = (app: AppStyle) =>
   app === 'email' ? 'style-email' : app === 'roblox' || app === 'fortnite' || app === 'discord' ? 'style-game' : 'style-chat';

@@ -117,7 +117,7 @@ Used by `phone`, `find-it` and `swipe-sort`.
 
 ```json
 {
-  "app": "sms" | "whatsapp" | "snapchat" | "instagram" | "tiktok" | "discord" | "roblox" | "fortnite" | "email",
+  "app": "sms" | "whatsapp" | "snapchat" | "instagram" | "tiktok" | "discord" | "roblox" | "fortnite" | "email" | "teamapp",
   "sender": "Royal Mail",
   "senderDetail": "+44 7700 900123",
   "time": "18:42",

@@ -2,7 +2,7 @@
 
 export type AppStyle =
   | 'sms' | 'whatsapp' | 'snapchat' | 'instagram' | 'tiktok'
-  | 'discord' | 'roblox' | 'fortnite' | 'email';
+  | 'discord' | 'roblox' | 'fortnite' | 'email' | 'teamapp';
 
 export interface Segment { text: string; tag?: string }
 

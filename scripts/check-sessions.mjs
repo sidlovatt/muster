@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const TYPES = ['cover', 'join', 'content', 'phone', 'flip', 'timer', 'scoreboard', 'checklist',
   'word-cloud', 'poll', 'find-it', 'swipe-sort', 'submit', 'chat-reaction', 'quiz'];
-const APPS = ['sms', 'whatsapp', 'snapchat', 'instagram', 'tiktok', 'discord', 'roblox', 'fortnite', 'email'];
+const APPS = ['sms', 'whatsapp', 'snapchat', 'instagram', 'tiktok', 'discord', 'roblox', 'fortnite', 'email', 'teamapp'];
 const dir = new URL('../sessions/', import.meta.url).pathname;
 let errors = 0;
 const err = (f, m) => { errors++; console.error(`${f}: ${m}`); };
