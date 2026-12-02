@@ -4,7 +4,7 @@ import type {
   Session, Step, FindItStep, SwipeSortStep, SubmitStep, ChatReactionStep, QuizStep, WordCloudStep, PollStep,
 } from '../types';
 import {
-  getSession, cleanNick, isRude, findItPoints, findItLimit, quizAnswerPoints, teamScores,
+  getSession, answerSeconds, cleanNick, isRude, findItPoints, findItLimit, quizAnswerPoints, teamScores,
 } from '../session';
 import * as live from '../live';
 import { MockPhone } from '../ui/MockPhone';
@@ -224,6 +224,26 @@ function Live({ session, game, uid, code }: { session: Session; game: live.GameD
     send: (a) => { live.respond(code, step.id, st.item, a).catch(() => {}); },
   };
   const k = `${step.id}-${st.item}`;
+  const secs = step.type !== 'quiz' && ctx.open ? answerSeconds(step, st.item) : 0;
+  if (secs > 0) return <Timed key={k} secs={secs} ctx={ctx}>{() => body(step, ctx, k)}</Timed>;
+  return body(step, ctx, k);
+}
+
+/** Countdown above an answer screen; when time runs out, answers lock. */
+function Timed({ secs, ctx, children }: { secs: number; ctx: PCtx; children: () => any }) {
+  const now = useNow(true, 250);
+  void now;
+  const left = secs - (live.serverNow() - ctx.openedAt) / 1000;
+  if (left <= 0) return <Centre icon={<Hourglass />} big="Time's up" sub="Eyes on the big screen." />;
+  return (
+    <>
+      <div class={`p-timer ${left <= 5 ? 'low' : ''}`}><span style={{ width: `${Math.max(0, Math.min(100, (left / secs) * 100))}%` }} /><b>{Math.ceil(left)}</b></div>
+      {children()}
+    </>
+  );
+}
+
+function body(step: Step, ctx: PCtx, k: string) {
   switch (step.type) {
     case 'join': return <Centre icon={<Check />} big="You're in" sub="Eyes on the big screen while everyone joins." />;
     case 'word-cloud': return <WordCloudP key={k} step={step} ctx={ctx} />;
@@ -488,5 +508,50 @@ function RankP({ ctx }: { ctx: PCtx }) {
       {teamLine && <div class="p-big">{teamLine}</div>}
       <div class="p-rank">You're <b>{ordinal(myRank)}</b> of {active.length} with {myScore} points</div>
     </main>
+  );
+}
+
+// ---------- builder preview ----------
+
+interface PreviewMsg { type: 'muster-preview'; session: Session; step: number; item: number; phase: 'open' | 'reveal'; sub: number; rev: number }
+
+/** The phone view of one step, driven by the builder through postMessage. Nothing is sent anywhere. */
+export function PhonePreview() {
+  const [m, setM] = useState<PreviewMsg | null>(null);
+  const [mine, setMine] = useState<Record<string, any> | undefined>(undefined);
+  const [openedAt, setOpenedAt] = useState(Date.now());
+  const last = useRef('');
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.data?.type !== 'muster-preview') return;
+      const d = e.data as PreviewMsg;
+      const k = `${d.step}:${d.item}:${d.phase}:${d.rev}`;
+      if (k !== last.current) { last.current = k; setOpenedAt(live.serverNow()); if (d.phase === 'open') setMine(undefined); }
+      setM(d);
+    };
+    addEventListener('message', on);
+    parent.postMessage({ type: 'muster-preview-ready' }, location.origin);
+    return () => removeEventListener('message', on);
+  }, []);
+  if (!m) return <Shell><Centre icon={<Hourglass />} big="Preview" /></Shell>;
+  const step = m.session.steps[m.step];
+  if (!step) return <Shell><Eyes /></Shell>;
+  const team = m.session.settings?.teams ? { t1: { name: 'Nelson', adjust: 0 } } : undefined;
+  const game = {
+    sessionId: m.session.id,
+    players: { me: { nick: 'You', teamId: team ? 't1' : undefined, score: 0 } },
+    teams: team,
+  } as unknown as live.GameData;
+  const ctx: PCtx = {
+    session: m.session, game, uid: 'me', code: '0000', step, item: m.item, open: m.phase === 'open', sub: m.sub,
+    mine, openedAt,
+    send: (a) => setMine((x) => ({ ...(x ?? {}), ...a, at: live.serverNow() })),
+  };
+  const k = `${step.id}-${m.item}-${m.rev}`;
+  const secs = step.type !== 'quiz' && ctx.open ? answerSeconds(step, m.item) : 0;
+  return (
+    <Shell chip={`0000 · You${team ? ' · Nelson' : ''}`}>
+      {secs > 0 ? <Timed key={k} secs={secs} ctx={ctx}>{() => body(step, ctx, k)}</Timed> : body(step, ctx, k)}
+    </Shell>
   );
 }

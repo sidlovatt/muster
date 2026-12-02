@@ -47,6 +47,16 @@ Each interactive step moves through phases, advanced by the host with Next:
 `open` (phones can answer) then `reveal` (answers shown, phones locked). Steps with several
 items (`swipe-sort`, `quiz`, `chat-reaction`) run open and reveal per item.
 
+**Answer timers (phones only).** With phones, an open item reveals by itself when every player has
+answered (after 1.5s) or when its time runs out, whichever comes first. The countdown shows on the big
+screen and on phones; at zero, phones lock. Set `seconds` (0 = no limit):
+- `find-it`: `seconds` on the step, default 30
+- `swipe-sort`: `seconds` on the step, per message, default 10
+- `quiz`: `seconds` on each question, default 20
+- `chat-reaction`: `seconds` on each `vote`, default 20 (flag lines have no timer)
+- `poll`: `seconds` on the step, default no limit
+Without phones nothing is timed: the host clicks on as usual.
+
 ### Display-only types
 
 **`cover`**: title slide. Fields: `tagline` (string, shown in a navy pill).

@@ -277,6 +277,8 @@ body.host { overflow: hidden; background: var(--navy); }
 .final-hold { color: var(--white); font-size: calc(2.6 * var(--u)); font-weight: 700; }
 
 /* host chrome (outside the slide content) */
+.answer-timer { position: absolute; right: 3.75cqw; top: 3.4cqw; width: 7cqw; height: 7cqw; border-radius: 50%; background: var(--navy); color: var(--white); display: grid; place-items: center; font-size: 3.2cqw; font-weight: 700; font-variant-numeric: tabular-nums; z-index: 4; }
+.answer-timer.low { background: var(--yellow); color: var(--navy); }
 .hud { position: absolute; right: 1.2cqw; top: 1cqw; display: flex; gap: 0.6cqw; align-items: center; z-index: 5; }
 .hud .chip { background: var(--navy); color: var(--white); border-radius: 99cqw; padding: 0.4cqw 1cqw; font-size: 1.1cqw; font-weight: 700; display: inline-flex; gap: 0.5cqw; align-items: center; }
 .hud .chip.warn { background: var(--yellow); color: var(--navy); }
@@ -375,6 +377,11 @@ textarea.p-input { min-height: 140px; resize: vertical; line-height: 1.4; }
 .p-swipe .phone { font-size: min(2.5vw, 11px); width: 100%; height: auto; min-height: 50vh; transition: transform 0.25s; }
 .p-swipe .phone.drag { transition: none; }
 .p-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.p-timer { position: relative; height: 30px; border-radius: 99px; background: var(--navy); overflow: hidden; margin: 0 16px; }
+.p-timer span { position: absolute; inset: 0 auto 0 0; background: var(--white); opacity: 0.25; transition: width 0.25s linear; }
+.p-timer b { position: relative; display: block; text-align: center; line-height: 30px; color: var(--white); font-size: 17px; font-variant-numeric: tabular-nums; }
+.p-timer.low { background: var(--yellow); }
+.p-timer.low b { color: var(--navy); }
 .p-countdown { color: var(--white); font-weight: 700; font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .p-hints { display: flex; flex-wrap: wrap; gap: 8px; }
 .p-hints span { background: var(--navy); color: var(--white); border-radius: 99px; padding: 6px 12px; font-size: 15px; }

@@ -65,6 +65,8 @@ export function validateSession(s, fileName) {
       if (l.vote && !(l.vote.best >= 0 && l.vote.best < l.vote.options.length)) err(`${w} line ${j + 1}: vote best out of range`);
     });
     if (st.type === 'poll' && !(st.options?.length >= 2)) err(`${w}: poll needs options`);
+    const secs = [st.seconds, ...(st.questions ?? []).map((q) => q.seconds), ...(st.script ?? []).map((l) => l.vote?.seconds)];
+    if (secs.some((x) => x !== undefined && !(typeof x === 'number' && x >= 0))) err(`${w}: seconds must be a number, 0 or more`);
     if (st.type === 'scoreboard' && !['live', 'final'].includes(st.mode)) err(`${w}: mode must be live or final`);
   });
   return out;

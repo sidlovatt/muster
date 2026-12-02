@@ -47,15 +47,19 @@ export interface ChecklistStep extends Base { type: 'checklist'; items: IconItem
 export interface WordCloudStep extends Base {
   type: 'word-cloud'; prompt: string; maxWordsPerPlayer?: number; maxLength?: number;
 }
-export interface PollStep extends Base { type: 'poll'; question: string; options: string[] }
+export interface PollStep extends Base { type: 'poll'; question: string; options: string[]; seconds?: number }
 export interface FindItStep extends Base {
   type: 'find-it'; message: Message; tags: string[]; explanations: Record<string, string>;
+  /** Answer time in seconds (0 = no limit). Default 30. */
+  seconds?: number;
 }
 export interface SwipeSortStep extends Base {
   type: 'swipe-sort';
   left: { label: string; icon?: string };
   right: { label: string; icon?: string };
   items: { message: Message; answer: 'left' | 'right'; explanation: string }[];
+  /** Seconds to swipe each message (0 = no limit). Default 10. */
+  seconds?: number;
 }
 export interface SubmitStep extends Base {
   type: 'submit'; prompt: string; perTeam?: boolean; maxLength?: number; seconds?: number; hint?: string[];
@@ -64,7 +68,7 @@ export interface SubmitStep extends Base {
 }
 export type ChatLine =
   | { from: 'them' | 'you'; text: string; flag?: string }
-  | { vote: { question: string; options: string[]; best: number; why: string } };
+  | { vote: { question: string; options: string[]; best: number; why: string; seconds?: number } };
 export interface ChatReactionStep extends Base {
   type: 'chat-reaction'; app: AppStyle; contact: { name: string; initial: string }; script: ChatLine[];
 }

@@ -45,6 +45,8 @@ Mark one step at the end "(cut this if short on time)" in its notes.
   Each tag needs an explanation. Players get one pick per tag.
 - Mix easy and hard. Include some legit messages in swipe-sort so the lesson is "check", not "panic".
 - quiz: 2 or 4 options per question, never 3. True or False is fine. 15 to 20 seconds each.
+- Answer timers (`seconds`, see SESSION_FORMAT.md): find-it 15 to 30 depending on length, swipe 10 per
+  message, quiz 15 to 20, chat votes 20, polls 20. They only apply with phones.
 - submit: `perTeam: true`, a timer, and hints. Volunteers each tap their favourite entry; every vote gives
   that team `votePoints` (default 250).
 - Icons are lucide icon names (lucide.dev), kebab-case.

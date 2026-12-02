@@ -62,6 +62,13 @@ export function BuilderApp() {
   const [lib, setLib] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>(listDrafts);
   const savedId = useRef(session.id);
+  const phone = useRef<HTMLIFrameElement>(null);
+  const [phoneReady, setPhoneReady] = useState(0);
+  useEffect(() => {
+    const on = (e: MessageEvent) => { if (e.origin === location.origin && e.data?.type === 'muster-preview-ready') setPhoneReady((n) => n + 1); };
+    addEventListener('message', on);
+    return () => removeEventListener('message', on);
+  }, []);
 
   // Full Lucide set for the preview (builder only).
   const iconsReady = useMemo(() => {
@@ -171,6 +178,11 @@ export function BuilderApp() {
     scores: {}, responses: {}, submissions: {}, openedAt: now, now,
     adjust: () => {}, hide: () => {}, vote: () => {}, removePlayer: () => {},
   } : null;
+
+  useEffect(() => {
+    if (!step) return;
+    phone.current?.contentWindow?.postMessage({ type: 'muster-preview', session, step: sel, item: p.item, phase: p.phase, sub: p.sub, rev }, location.origin);
+  });
 
   const stepErrors = (i: number) => errors.filter((e) => e.startsWith(`step ${i + 1} (`));
   const strap = session.settings?.strap;
@@ -300,8 +312,16 @@ export function BuilderApp() {
                 {strap && <div class="strap"><b>{strap.label}</b><span>{strap.text}</span></div>}
               </div>
             </div>
-            {INTERACTIVE.includes(step.type) && <p class="b-help">Phones only show live counts and results in a real game. Test it with "Start with phones" once the file is in Muster.</p>}
-            <pre class="b-notes">{step.notes}</pre>
+            <div class="b-pv-row">
+              <div class="b-phone-wrap">
+                <div class="b-pv-label">Phone</div>
+                <div class="b-phone"><iframe ref={phone} src="../?preview" title="Phone preview" /></div>
+              </div>
+              <div class="b-pv-side">
+                <pre class="b-notes">{step.notes}</pre>
+                {INTERACTIVE.includes(step.type) && <p class="b-help">You can tap the phone to try it. Counts, heat maps and scores only fill in during a real game: Run on big screen, then Start with phones.</p>}
+              </div>
+            </div>
           </>
         ) : (
           <div class="b-empty">

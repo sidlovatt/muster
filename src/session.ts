@@ -52,6 +52,18 @@ export function positions(step: Step, teamCount: number): Pos[] {
 
 // ---------- scoring ----------
 
+/** Seconds phones get to answer this item, or 0 for no limit. Only applies with phones. */
+export function answerSeconds(step: Step, item: number): number {
+  switch (step.type) {
+    case 'quiz': return step.questions[item]?.seconds ?? 20;
+    case 'find-it': return step.seconds ?? 30;
+    case 'swipe-sort': return step.seconds ?? 10;
+    case 'poll': return step.seconds ?? 0;
+    case 'chat-reaction': { const l = step.script[item]; return l && 'vote' in l ? l.vote.seconds ?? 20 : 0; }
+    default: return 0;
+  }
+}
+
 export const MANUAL_POINT = 100; // one click on the manual scoreboard
 
 export function quizPoints(elapsedMs: number, seconds: number) {

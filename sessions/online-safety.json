@@ -147,7 +147,8 @@
         "request": "This is the trap. Logging in on that site hands them your password.",
         "real-looking": "R-zero-blox, not Roblox. And robIox uses a capital I instead of an L. Look closely."
       },
-      "notes": "FIND IT 1: GIVEAWAY\nPhones show the message. Each phone gets one pick per warning sign, so tapping everything doesn't work. Wrong picks lose points. Give them about 30 seconds.\nThe heat map shows after you close it, so nobody copies the room.\nClick to reveal each R in turn and read the explanation.\nAsk: \"Who spotted the sender name? The zero instead of an O?\" Usually very few did. That's the point: real-looking is the hardest R to spot."
+      "notes": "FIND IT 1: GIVEAWAY\nPhones show the message. Each phone gets one pick per warning sign, so tapping everything doesn't work. Wrong picks lose points.\nThe heat map shows after you close it, so nobody copies the room.\nClick to reveal each R in turn and read the explanation.\nAsk: \"Who spotted the sender name? The zero instead of an O?\" Usually very few did. That's the point: real-looking is the hardest R to spot.",
+      "seconds": 20
     },
     {
       "id": "find-ban",
@@ -213,7 +214,8 @@
         "request": "No real company ever asks for your password or a login code. Ever.",
         "real-looking": "snapchat-help-centre.net is not Snapchat. Real support comes from the app itself."
       },
-      "notes": "FIND IT 2: ACCOUNT BAN\nSame again. This time the 'reward' is a threat.\nAfter the reveal, say: \"If you're worried a message like this is real, don't use the link or reply. Close it, open the app yourself, and check there.\"\nKey line: no real company will ever ask for your password or a code."
+      "notes": "FIND IT 2: ACCOUNT BAN\nSame again. This time the 'reward' is a threat.\nAfter the reveal, say: \"If you're worried a message like this is real, don't use the link or reply. Close it, open the app yourself, and check there.\"\nKey line: no real company will ever ask for your password or a code.",
+      "seconds": 20
     },
     {
       "id": "find-mate",
@@ -269,7 +271,8 @@
         "rush": "\"asap\" again. Hurry up, don't think.",
         "real-looking": "It really is Josh's account. Josh's account was hacked first. That's what makes this one so convincing."
       },
-      "notes": "FIND IT 3: HACKED MATE\nThis one catches adults too.\nAfter the reveal: there's no Reward here. Not every scam uses all four.\nReal-looking: the sender name is the R. It genuinely is Josh's account, because Josh got hacked first.\nSay: \"If a friend asks for a code, money or something odd, check with them another way. Call them, or ask them in person.\""
+      "notes": "FIND IT 3: HACKED MATE\nThis one catches adults too.\nAfter the reveal: there's no Reward here. Not every scam uses all four.\nReal-looking: the sender name is the R. It genuinely is Josh's account, because Josh got hacked first.\nSay: \"If a friend asks for a code, money or something odd, check with them another way. Call them, or ask them in person.\"",
+      "seconds": 15
     },
     {
       "id": "find-alert",
@@ -326,7 +329,8 @@
         "request": "No real company asks for your password and card details in an email.",
         "real-looking": "Read web addresses from the right. This one ends in account-check.co, not apple.com. The sender address is fake too."
       },
-      "notes": "FIND IT 4: SIGN-IN ALERT\nThe hard one. Real companies do send alerts like the first two lines, so those are fine.\nThe sender name Apple is a trap: anyone can set a display name. The clue is the address underneath and the link.\nTeach the trick: read a web address from the right. Whatever comes just before the first single slash is who you are really talking to.\nSay: \"If you get an alert like this, don't click. Open the app or settings yourself and check there.\""
+      "notes": "FIND IT 4: SIGN-IN ALERT\nThe hard one. Real companies do send alerts like the first two lines, so those are fine.\nThe sender name Apple is a trap: anyone can set a display name. The clue is the address underneath and the link.\nTeach the trick: read a web address from the right. Whatever comes just before the first single slash is who you are really talking to.\nSay: \"If you get an alert like this, don't click. Open the app or settings yourself and check there.\"",
+      "seconds": 30
     },
     {
       "id": "bait-or-legit",
@@ -505,7 +509,8 @@
           "explanation": "New number, then a request for a code. Call Dad on his old number or ask him in person before you send anything."
         }
       ],
-      "notes": "BAIT OR LEGIT\nOne message at a time. Give them a few seconds to swipe, then click to reveal the room's split and the answer.\nGood ones to pause on:\nThe parade night message: legit. Not everything is a scam. The skill is checking, not panicking.\nThe verification code: legit only if you asked for it. If a code turns up out of nowhere, someone is trying your account.\nThe Discord trader: this is the bridge into the second half about strangers.\nNatWest: harder. Banks do text about fraud, but the fix is always the same. Use the number on your card, never the one in the text.\nDad's new number: the same code trick as the hacked mate, aimed at families."
+      "notes": "BAIT OR LEGIT\nOne message at a time. Give them a few seconds to swipe, then click to reveal the room's split and the answer.\nGood ones to pause on:\nThe parade night message: legit. Not everything is a scam. The skill is checking, not panicking.\nThe verification code: legit only if you asked for it. If a code turns up out of nowhere, someone is trying your account.\nThe Discord trader: this is the bridge into the second half about strangers.\nNatWest: harder. Banks do text about fraud, but the fix is always the same. Use the number on your card, never the one in the text.\nDad's new number: the same code trick as the hacked mate, aimed at families.",
+      "seconds": 10
     },
     {
       "id": "scam-factory-brief",
@@ -676,7 +681,8 @@
               "Tell an adult"
             ],
             "best": 1,
-            "why": "Say no thanks. And if Kai keeps pushing, tell an adult. Gifts from strangers come with strings."
+            "why": "Say no thanks. And if Kai keeps pushing, tell an adult. Gifts from strangers come with strings.",
+            "seconds": 20
           }
         },
         {
@@ -703,7 +709,8 @@
               "Don't reply. Block, report and tell someone"
             ],
             "best": 2,
-            "why": "Don't reply, block, report, tell. You don't owe Kai anything, and you won't be in trouble for telling."
+            "why": "Don't reply, block, report, tell. You don't owe Kai anything, and you won't be in trouble for telling.",
+            "seconds": 20
           }
         }
       ],

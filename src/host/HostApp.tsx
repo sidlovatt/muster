@@ -3,7 +3,7 @@ import { Minus, Plus, Play, WifiOff, Wifi, Users, Maximize, NotebookPen, RotateC
 import type { Session, Team, Player, Submission } from '../types';
 import { isInteractive } from '../types';
 import {
-  sessions, positions, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
+  sessions, positions, answerSeconds, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
 } from '../session';
 import * as live from '../live';
 import { listDrafts, resolveSession, DRAFT } from '../drafts';
@@ -310,7 +310,16 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : back)();
   };
 
-  const now = useNow(['timer', 'quiz', 'submit'].includes(s.type), 250);
+  // Answer timer (phones only): when it runs out, reveal. Works alongside "everyone has answered".
+  const secs = online && p.phase === 'open' && isInteractive(s.type) ? answerSeconds(s, p.item) : 0;
+  const now = useNow(['timer', 'quiz', 'submit'].includes(s.type) || secs > 0, 250);
+  const timeLeft = secs > 0 ? secs - (now - openedAt) / 1000 : null;
+  const timeUp = timeLeft !== null && timeLeft <= 0;
+  useEffect(() => {
+    if (!timeUp || autoDone.current === autoKey) return;
+    const t = setTimeout(() => { autoDone.current = autoKey; next(); }, 600);
+    return () => clearTimeout(t);
+  }, [timeUp, autoKey]);
   const joinUrl = useMemo(() => {
     const u = new URL('../', location.href);
     u.search = `?code=${code}`;
@@ -353,6 +362,9 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     <div class="viewport" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div class="stage" data-step={s.id} data-type={s.type} data-item={p.item} data-phase={p.phase} data-sub={p.sub}>
         <StepView ctx={ctx} key={s.id} />
+        {timeLeft !== null && s.type !== 'quiz' && (
+          <div class={`answer-timer ${timeLeft <= 5 ? 'low' : ''}`} aria-label="Seconds left">{Math.max(0, Math.ceil(timeLeft))}</div>
+        )}
         <img class="logo" src={LOGO} alt="" />
         {strap && <div class="strap"><b>{strap.label}</b><span>{strap.text}</span></div>}
         <div class="hud">

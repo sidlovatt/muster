@@ -106,3 +106,12 @@ a.b-btn { text-decoration: none; }
 .b-lib-row small { color: var(--ink); font-size: 13px; }
 .b-lib-row .b-tools { width: 32px; }
 @media (max-width: 720px) { .b-lib-row { flex-wrap: wrap; } .b-lib-row .t { flex-basis: 100%; } }
+
+.b-pv-row { display: flex; gap: 12px; align-items: flex-start; }
+.b-phone-wrap { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.b-pv-label { color: var(--white); font-weight: 700; font-size: 14px; }
+.b-phone { width: 252px; height: 518px; border-radius: 28px; overflow: hidden; background: var(--cyan); box-shadow: 0 0 0 8px var(--navy); margin: 8px; }
+.b-phone iframe { width: 360px; height: 740px; border: 0; transform: scale(0.7); transform-origin: 0 0; display: block; }
+.b-pv-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.b-pv-side .b-notes { max-height: 518px; }
+@media (max-width: 720px) { .b-pv-row { flex-direction: column; } }

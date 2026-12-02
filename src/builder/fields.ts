@@ -66,13 +66,16 @@ export const FIELDS: Record<Step['type'], Field[]> = {
   poll: [
     { k: 'question', label: 'Question', kind: 'text' },
     { k: 'options', label: 'Options', kind: 'strings', item: 'option' },
+    { k: 'seconds', label: 'Seconds to answer', kind: 'number', optional: true, help: 'With phones. Leave empty for no limit.' },
   ],
   'find-it': [
+    { k: 'seconds', label: 'Seconds to answer', kind: 'number', optional: true, help: 'With phones. Default 30. 0 for no limit. Reveals when time is up or everyone is done.' },
     { k: 'tags', label: 'Warning signs to find', kind: 'strings', item: 'tag', help: 'Short ids, for example rush, reward, request, real-looking. One pick per tag on phones.' },
     { k: 'message', label: 'Message', kind: 'message', tags: true, help: 'Split the message into parts. Tag the warning signs. Leave at least 2 parts untagged as decoys.' },
     { k: 'explanations', label: 'Why each one is a warning sign', kind: 'explanations' },
   ],
   'swipe-sort': [
+    { k: 'seconds', label: 'Seconds per message', kind: 'number', optional: true, help: 'With phones. Default 10. 0 for no limit.' },
     { k: 'left', label: 'Left side', kind: 'group', fields: [{ k: 'label', label: 'Label', kind: 'text' }, { k: 'icon', label: 'Icon', kind: 'icon', optional: true }] },
     { k: 'right', label: 'Right side', kind: 'group', fields: [{ k: 'label', label: 'Label', kind: 'text' }, { k: 'icon', label: 'Icon', kind: 'icon', optional: true }] },
     { k: 'items', label: 'Messages', kind: 'list', item: 'message', blank: () => ({ message: blankMessage(), answer: 'left', explanation: '' }), fields: [
@@ -99,7 +102,7 @@ export const FIELDS: Record<Step['type'], Field[]> = {
       { k: 'question', label: 'Question', kind: 'textarea' },
       { k: 'options', label: 'Options (2 or 4)', kind: 'options', correctKey: 'correct' },
       { k: 'why', label: 'Why', kind: 'textarea' },
-      { k: 'seconds', label: 'Seconds', kind: 'number', optional: true },
+      { k: 'seconds', label: 'Seconds to answer', kind: 'number', optional: true, help: 'Default 20' },
     ] },
   ],
 };

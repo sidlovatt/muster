@@ -153,6 +153,7 @@ function Script({ value, onChange }: { value: Obj[]; onChange: (v: Obj[]) => voi
                 { k: 'options', label: 'Options', kind: 'strings', item: 'option' },
                 { k: 'best', label: 'Best option (1 = first)', kind: 'number' },
                 { k: 'why', label: 'Why', kind: 'textarea' },
+                { k: 'seconds', label: 'Seconds to vote', kind: 'number', optional: true, help: 'With phones. Default 20. 0 for no limit.' },
               ]} />
             ) : (
               <Fields value={l} onChange={(x) => set(i, x)} fields={[
