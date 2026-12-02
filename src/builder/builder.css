@@ -91,3 +91,18 @@ body.builder { background: var(--cyan); height: auto; min-height: 100%; }
   .b-part { flex-direction: column; }
   .b-part-side { width: 100%; flex-direction: row; }
 }
+
+a.b-btn { text-decoration: none; }
+.b-lib { position: fixed; inset: 0; background: rgba(10, 44, 90, 0.6); z-index: 20; display: grid; place-items: start center; padding: 6vh 16px; overflow-y: auto; }
+.b-lib-card { background: var(--cyan); border-radius: 16px; padding: 18px; width: min(760px, 100%); display: flex; flex-direction: column; gap: 10px; }
+.b-lib-card h3 { color: var(--white); margin: 8px 0 0; font-size: 18px; }
+.b-lib-card > p { color: var(--white); margin: 0; }
+.b-lib-card .b-help { color: var(--navy); }
+.b-lib-card .b-btn.ghost { color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.b-lib-row { display: flex; align-items: center; gap: 8px; background: var(--white); border-radius: 10px; padding: 10px 12px; }
+.b-lib-row.on { box-shadow: inset 0 0 0 3px var(--navy); }
+.b-lib-row .t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.b-lib-row b { color: var(--navy); }
+.b-lib-row small { color: var(--ink); font-size: 13px; }
+.b-lib-row .b-tools { width: 32px; }
+@media (max-width: 720px) { .b-lib-row { flex-wrap: wrap; } .b-lib-row .t { flex-basis: 100%; } }

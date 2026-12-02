@@ -53,7 +53,7 @@ export function PlayApp() {
   if (!me?.nick) return <JoinFlow uid={uid} initialCode={code} onJoined={(c) => { remember(c); setCode(c); }} />;
   if (me.removed) return <Shell><Centre icon={<X />} big="You've been removed" sub="Speak to a volunteer if you think this is a mistake." /></Shell>;
 
-  const session = getSession(game.sessionId ?? '');
+  const session = getSession(game.sessionId ?? '') ?? parseSession(game.sessionJson);
   if (!session) return <Shell><Centre icon={<Presentation />} big="Eyes on the big screen" sub="This phone has an older version. Refresh the page." /></Shell>;
 
   const team = me.teamId ? game.teams?.[me.teamId]?.name : undefined;
@@ -62,6 +62,14 @@ export function PlayApp() {
       <Live session={session} game={game} uid={uid} code={code} />
     </Shell>
   );
+}
+
+const parsed = new Map<string, Session>();
+/** A draft session sent by the host (not built into this app). */
+function parseSession(json?: string): Session | undefined {
+  if (!json) return undefined;
+  if (!parsed.has(json)) { try { parsed.set(json, JSON.parse(json)); } catch { return undefined; } }
+  return parsed.get(json);
 }
 
 function Shell({ chip, children }: { chip?: string; children: any }) {

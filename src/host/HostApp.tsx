@@ -3,9 +3,10 @@ import { Minus, Plus, Play, WifiOff, Wifi, Users, Maximize, NotebookPen, RotateC
 import type { Session, Team, Player, Submission } from '../types';
 import { isInteractive } from '../types';
 import {
-  sessions, getSession, positions, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
+  sessions, positions, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
 } from '../session';
 import * as live from '../live';
+import { listDrafts, resolveSession, DRAFT } from '../drafts';
 import { useNow } from '../ui/useNow';
 import { StepView, type Ctx } from './Steps';
 
@@ -17,7 +18,7 @@ interface Saved { sessionId: string; online: boolean; code: string; step: number
 const load = (): Saved | null => {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as Saved | null;
-    if (s && Date.now() - s.at < 6 * 3600 * 1000 && getSession(s.sessionId)) return s;
+    if (s && Date.now() - s.at < 6 * 3600 * 1000 && resolveSession(s.sessionId)) return s;
   } catch { /* storage blocked */ }
   return null;
 };
@@ -34,8 +35,12 @@ export function HostApp() {
 // =============== start screen ===============
 
 function Start({ onStart }: { onStart: (s: Saved) => void }) {
-  const [sid, setSid] = useState(sessions[0]?.id ?? '');
-  const session = getSession(sid);
+  const drafts = useMemo(() => Object.values(listDrafts()).sort((a, b) => b.savedAt - a.savedAt), []);
+  const [sid, setSid] = useState(() => {
+    const want = new URLSearchParams(location.search).get('session');
+    return want && resolveSession(want) ? want : sessions[0]?.id ?? '';
+  });
+  const session = resolveSession(sid);
   const [teamCount, setTeamCount] = useState(4);
   const [names, setNames] = useState<string[]>(DEFAULT_TEAM_NAMES);
   const [busy, setBusy] = useState(false);
@@ -55,7 +60,7 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
       await live.connect();
       live.cleanupExpired();
       const t = teams();
-      const code = await live.createGame(sid, t);
+      const code = await live.createGame(sid, t, sid.startsWith(DRAFT) ? JSON.stringify(session) : undefined);
       onStart({ sessionId: sid, online: true, code, step: 0, posIndex: 0, teams: t, at: Date.now() });
     } catch (e: any) {
       console.warn('Live start failed', e);
@@ -90,7 +95,7 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
         {resume && (
           <div class="card">
             <h2>Carry on where you left off?</h2>
-            <p>{getSession(resume.sessionId)?.title}, step {resume.step + 1}{resume.online ? `, game ${resume.code}` : ', no phones'}.</p>
+            <p>{resolveSession(resume.sessionId)?.title}, step {resume.step + 1}{resume.online ? `, game ${resume.code}` : ', no phones'}.</p>
             <div class="row" style={{ marginTop: 12 }}>
               <button class="btn dark" disabled={busy} onClick={doResume}><RotateCcw />Resume</button>
               <button class="btn light" style={{ outline: '2px solid #0A2C5A' }} disabled={busy} onClick={() => { if (resume.online) live.connect().then(() => live.hostWrite.end(resume.code)).catch(() => {}); save(null); location.reload(); }}>Start fresh</button>
@@ -98,12 +103,12 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
           </div>
         )}
 
-        {sessions.map((s) => (
-          <button key={s.id} class={`sess ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
+        {[...sessions.map((s) => ({ key: s.id, s, draft: false })), ...drafts.map((d) => ({ key: DRAFT + d.session.id, s: d.session, draft: true }))].map(({ key, s, draft }) => (
+          <button key={key} class={`sess ${key === sid ? 'on' : ''}`} onClick={() => setSid(key)}>
             <div>
-              <h2 style={{ margin: 0, color: '#0A2C5A', fontSize: 22 }}>{s.title}</h2>
+              <h2 style={{ margin: 0, color: '#0A2C5A', fontSize: 22 }}>{s.title}{draft && <span class="draft-tag">Draft</span>}</h2>
               <p style={{ margin: '4px 0 0', fontSize: 16 }}>{s.description}</p>
-              <div class="meta">{s.steps.length} steps{s.durationMinutes ? `, ${s.durationMinutes} minutes` : ''}</div>
+              <div class="meta">{s.steps?.length ?? 0} steps{s.durationMinutes ? `, ${s.durationMinutes} minutes` : ''}{draft ? '. Made in the builder, saved on this computer' : ''}</div>
             </div>
           </button>
         ))}
@@ -161,7 +166,7 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
 // =============== presenter ===============
 
 function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
-  const session = getSession(init.sessionId) as Session;
+  const session = resolveSession(init.sessionId) as Session;
   const [online, setOnline] = useState(init.online);
   const code = init.code;
   const [step, setStep] = useState(init.step);
@@ -188,13 +193,13 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
   // host is the source of truth: publish every move, even if the write queues offline
   useEffect(() => {
     setOpenedAt(Date.now());
-    save({ sessionId: session.id, online, code, step, posIndex, teams, at: Date.now() });
+    save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now() });
     if (!online) return;
     live.hostWrite.state(code, { step, stepId: s.id, item: p.item, itemKey: String(p.item), phase: p.phase, sub: p.sub });
     if (isInteractive(s.type) && p.phase === 'open' && p.sub === 0) live.hostWrite.opened(code, s.id, p.item);
   }, [step, posIndex]);
 
-  useEffect(() => { save({ sessionId: session.id, online, code, step, posIndex, teams, at: Date.now() }); }, [teams]);
+  useEffect(() => { save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now() }); }, [teams]);
 
   const players: Record<string, Player> = game?.players ?? {};
   const opened: Opened | undefined = game?.opened;

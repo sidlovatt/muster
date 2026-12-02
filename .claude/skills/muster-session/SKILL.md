@@ -52,6 +52,10 @@ Mark one step at the end "(cut this if short on time)" in its notes.
 
 ## 4. Check and preview
 
+Sid can also open the file in the builder (`/builder/`, Sessions, Open a .json file), tweak it, and
+run it straight away as a draft with Run on big screen, phones included, before it is committed.
+
+
 1. `npm run check` must print `ok`. Fix every error.
 2. `npm run dev`, open `/host/`, pick the session, "Run without phones", and click through every step.
    Nothing should overflow or need scrolling.

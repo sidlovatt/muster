@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { icons as allIcons } from 'lucide-preact';
-import { ArrowDown, ArrowUp, Braces, ChevronLeft, ChevronRight, Copy, Download, FilePlus2, FolderOpen, Plus, Trash2, TriangleAlert, Check } from 'lucide-preact';
+import { ArrowDown, ArrowUp, Braces, ChevronLeft, ChevronRight, Copy, Download, FolderOpen, Plus, Trash2, TriangleAlert, Check, Play, Presentation, X } from 'lucide-preact';
+import { listDrafts, putDraft, removeDraft, DRAFT, type Draft } from '../drafts';
 import type { Session, Step } from '../types';
 import { sessions, positions } from '../session';
 import { validateSession, estimateMinutes } from '../validate.js';
@@ -58,6 +59,9 @@ export function BuilderApp() {
   const [flash, setFlash] = useState('');
   const [rev, setRev] = useState(0);
   const fileIn = useRef<HTMLInputElement>(null);
+  const [lib, setLib] = useState(false);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(listDrafts);
+  const savedId = useRef(session.id);
 
   // Full Lucide set for the preview (builder only).
   const iconsReady = useMemo(() => {
@@ -67,7 +71,12 @@ export function BuilderApp() {
     return true;
   }, []);
 
-  useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(session)); } catch { /* private mode */ } }, [session]);
+  // Keep the working copy, and file it in the drafts library under its id (the host lists drafts too).
+  useEffect(() => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(session)); } catch { /* private mode */ }
+    if (session.id) { putDraft(session, savedId.current); savedId.current = session.id; }
+    setDrafts(listDrafts());
+  }, [session]);
   useEffect(() => { setPosIdx(0); setRaw(null); setRawErr(''); }, [sel]);
 
   const edit = (s: Session) => { setSession(s); setRev((r) => r + 1); };
@@ -86,7 +95,7 @@ export function BuilderApp() {
   };
   const addStep = () => {
     const st = blankStep(addType, uniqueId(addType));
-    const at = sel + 1;
+    const at = sel < 0 ? session.steps.length : sel + 1;
     edit({ ...session, steps: [...session.steps.slice(0, at), st, ...session.steps.slice(at)] });
     setSel(at);
   };
@@ -122,19 +131,31 @@ export function BuilderApp() {
   const copy = async () => {
     try { await navigator.clipboard.writeText(json()); say('Copied'); } catch { say('Copy failed. Use Download instead.'); }
   };
-  const open = (v: string) => {
-    if (v === 'new') { if (window.confirm('Start a new session? Your current draft will be replaced.')) { edit(newSession()); setSel(-1); } return; }
-    if (v === 'file') { fileIn.current?.click(); return; }
-    const s = sessions.find((x) => x.id === v);
-    if (s && window.confirm(`Open "${s.title}"? Your current draft will be replaced.`)) { edit(structuredClone(s)); setSel(-1); }
+  const openSession = (s: Session) => { savedId.current = s.id; edit(structuredClone(s)); setSel(-1); setLib(false); };
+  const openBuilt = (s: Session) => {
+    if (drafts[s.id] && !window.confirm(`You already have a draft of "${s.title}". Replace it with the built version?`)) return;
+    openSession(s);
   };
+  const startNew = () => {
+    const s = newSession();
+    let id = s.id, n = 1;
+    while (drafts[id]) id = `${s.id}-${++n}`;
+    openSession({ ...s, id });
+  };
+  const delDraft = (id: string) => {
+    if (!window.confirm('Delete this draft from this browser? This cannot be undone.')) return;
+    removeDraft(id);
+    setDrafts(listDrafts());
+    if (id === session.id) { const left = Object.values(listDrafts()); if (left.length) openSession(left[0].session); else startNew(); }
+  };
+  const runUrl = (sid: string) => `../host/?session=${encodeURIComponent(sid)}`;
   const onFile = async (e: Event) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
     try {
       const s = JSON.parse(await f.text());
       if (s.format !== 'muster-session/1' || !Array.isArray(s.steps)) throw new Error('not a Muster session');
-      edit(s); setSel(-1); say(`Opened ${f.name}`);
+      openSession(s); say(`Opened ${f.name}`);
     } catch (err: any) { say(`Could not open: ${err.message}`); }
     (e.target as HTMLInputElement).value = '';
   };
@@ -159,15 +180,12 @@ export function BuilderApp() {
       <header class="b-top">
         <img src={LOGO} alt="Sea Cadets" class="b-logo" />
         <h1>Muster builder</h1>
-        <select class="b-open" value="" onChange={(e) => { open((e.target as HTMLSelectElement).value); (e.target as HTMLSelectElement).value = ''; }} aria-label="Open">
-          <option value="" disabled>Open...</option>
-          <option value="new">New session</option>
-          <option value="file">Open a .json file</option>
-          {sessions.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-        </select>
+        <button class="b-btn ghost" onClick={() => { setDrafts(listDrafts()); setLib(true); }}><FolderOpen size={18} />Sessions</button>
         <input type="file" accept=".json,application/json" ref={fileIn} onChange={onFile} hidden />
         <span class="grow" />
         {flash && <span class="b-flash">{flash}</span>}
+        <a class="b-btn ghost" href="../host/"><Presentation size={18} />Open Muster</a>
+        <a class="b-btn ghost" href={runUrl(DRAFT + session.id)} target="_blank" rel="noopener"><Play size={18} />Run on big screen</a>
         <button class="b-btn ghost" onClick={copy}><Copy size={18} />Copy JSON</button>
         <button class="b-btn" onClick={download}><Download size={18} />Download {session.id}.json</button>
       </header>
@@ -246,8 +264,8 @@ export function BuilderApp() {
             <div class="b-card"><Fields value={session} onChange={(x) => edit(x as Session)} fields={SESSION_FIELDS} /></div>
             <div class="b-card b-howto">
               <h3>Getting it into Muster</h3>
-              <p>Your work saves in this browser as you go. When it's ready, download the .json file.</p>
-              <p>Then put it in the <b>sessions</b> folder of the Muster repo and push to main. It appears in the host's session list once the site has rebuilt (about a minute). Or give the file to Claude and say "add this session to Muster".</p>
+              <p>Your work saves in this browser as a draft as you go. Drafts show in Muster's session list on this computer, marked Draft. Run on big screen opens it there, and it works with phones too.</p>
+              <p>To make it permanent on every computer, download the .json file, put it in the <b>sessions</b> folder of the Muster repo and push to main. Or give the file to Claude and say "add this session to Muster".</p>
             </div>
             <div class="b-card">
               <h3>{errors.length ? `${errors.length} problem${errors.length === 1 ? '' : 's'} to fix` : 'No problems found'}</h3>
@@ -293,6 +311,37 @@ export function BuilderApp() {
           </div>
         )}
       </section>
+      {lib && (
+        <div class="b-lib" onClick={() => setLib(false)}>
+          <div class="b-lib-card" onClick={(e) => e.stopPropagation()}>
+            <div class="b-form-head"><h2>Sessions</h2><span class="b-tools"><button title="Close" onClick={() => setLib(false)}><X size={18} /></button></span></div>
+            <div class="b-line">
+              <button class="b-btn" onClick={startNew}><Plus size={18} />New session</button>
+              <button class="b-btn ghost" onClick={() => fileIn.current?.click()}><FolderOpen size={18} />Open a .json file</button>
+            </div>
+            <h3>Your drafts (saved in this browser)</h3>
+            {Object.values(drafts).length === 0 && <p>None yet.</p>}
+            {Object.values(drafts).sort((a, b) => b.savedAt - a.savedAt).map((d) => (
+              <div class={`b-lib-row ${d.session.id === session.id ? 'on' : ''}`} key={d.session.id}>
+                <div class="t"><b>{d.session.title || d.session.id}</b><small>{d.session.steps?.length ?? 0} steps, saved {new Date(d.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}{d.session.id === session.id ? ', open now' : ''}</small></div>
+                <button class="b-btn" onClick={() => openSession(d.session)}>Edit</button>
+                <a class="b-btn ghost" href={runUrl(DRAFT + d.session.id)} target="_blank" rel="noopener"><Play size={16} />Run</a>
+                <span class="b-tools"><button title="Delete draft" onClick={() => delDraft(d.session.id)}><Trash2 size={16} /></button></span>
+              </div>
+            ))}
+            <h3>Built into Muster</h3>
+            {sessions.map((s) => (
+              <div class="b-lib-row" key={s.id}>
+                <div class="t"><b>{s.title}</b><small>{s.steps.length} steps, sessions/{s.id}.json</small></div>
+                <button class="b-btn" onClick={() => openBuilt(s)}>Edit a copy</button>
+                <a class="b-btn ghost" href={runUrl(s.id)} target="_blank" rel="noopener"><Play size={16} />Run</a>
+                <span class="b-tools" />
+              </div>
+            ))}
+            <p class="b-help">Drafts run on the big screen of this computer, with or without phones. Phones get the draft from the game. To make a session permanent for every computer, download it and add it to the sessions folder.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

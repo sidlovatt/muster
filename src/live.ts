@@ -65,6 +65,7 @@ export function onConnected(cb: (ok: boolean) => void) {
 export interface GameData {
   hostUid?: string;
   sessionId?: string;
+  sessionJson?: string; // the whole session, for drafts phones don't have built in
   createdAt?: number;
   expiresAt?: number;
   state?: GameState;
@@ -96,7 +97,7 @@ export async function cleanupExpired() {
   } catch { /* best effort */ }
 }
 
-export async function createGame(sessionId: string, teams: Team[]): Promise<string> {
+export async function createGame(sessionId: string, teams: Team[], sessionJson?: string): Promise<string> {
   const me = uid();
   for (let tries = 0; tries < 20; tries++) {
     const code = String(1000 + Math.floor(Math.random() * 9000));
@@ -106,6 +107,7 @@ export async function createGame(sessionId: string, teams: Team[]): Promise<stri
     await set(g(code), {
       hostUid: me,
       sessionId,
+      ...(sessionJson ? { sessionJson } : {}),
       createdAt: now,
       expiresAt: now + SIX_HOURS,
       teams: Object.fromEntries(teams.map((t) => [t.id, { name: t.name, adjust: t.adjust ?? 0 }])),

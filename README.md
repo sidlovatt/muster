@@ -26,8 +26,10 @@ Two ways, both produce a file for `sessions/`:
 
 1. **Builder** (`/builder/`): open an existing session or start new, edit each step in a form, see it
    on a big-screen preview, and fix anything in the problem list. Work saves in the browser as you go.
-   Download the `.json`, put it in `sessions/` and push. Push again to deploy and it appears in the
-   host's session list.
+   Every session you edit is kept as a draft in that browser (Sessions button lists drafts and
+   built-in sessions). Drafts show in the host's list on the same computer, marked Draft, and
+   "Run on big screen" opens one there. Drafts work with phones: the host sends the session to the
+   game (`sessionJson`). To make one permanent, download the `.json`, put it in `sessions/` and push.
 2. **Claude**: the `muster-session` skill (`.claude/skills/muster-session/SKILL.md`) tells Claude how
    to write a session: brief, timings, house style, checks. Ask Claude Code in this repo for a session
    on a topic.
