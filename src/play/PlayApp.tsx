@@ -11,6 +11,7 @@ import { MockPhone } from '../ui/MockPhone';
 import { Shape, SHAPE_NAMES } from '../ui/Shapes';
 import { fmtClock, useNow } from '../ui/useNow';
 import LOGO from '../assets/logo-white.png';
+import { OrderP, ScaleP, PinP, TypeAnswerP, GuessP, QAP, GridP } from './MorePlay';
 
 const KEY = 'muster-player-v1';
 const remember = (code: string) => { try { localStorage.setItem(KEY, JSON.stringify({ code, at: Date.now() })); } catch { /* ignore */ } };
@@ -85,7 +86,7 @@ function Shell({ chip, children }: { chip?: string; children: any }) {
   );
 }
 
-function Centre({ icon, big, sub }: { icon: any; big: string; sub?: string }) {
+export function Centre({ icon, big, sub }: { icon: any; big: string; sub?: string }) {
   return (
     <main class="p-main center">
       <div class="p-icon">{icon}</div>
@@ -198,7 +199,7 @@ function JoinFlow({ uid, initialCode, onJoined }: { uid: string; initialCode: st
 
 // ---------------- live ----------------
 
-interface PCtx {
+export interface PCtx {
   session: Session;
   game: live.GameData;
   uid: string;
@@ -253,14 +254,21 @@ function body(step: Step, ctx: PCtx, k: string) {
     case 'submit': return <SubmitP key={k} step={step} ctx={ctx} />;
     case 'chat-reaction': return <ChatP key={k} step={step} ctx={ctx} />;
     case 'quiz': return <QuizP key={k} step={step} ctx={ctx} />;
+    case 'order': return <OrderP key={k} step={step} ctx={ctx} />;
+    case 'scale': return <ScaleP key={k} step={step} ctx={ctx} />;
+    case 'pin': return <PinP key={k} step={step} ctx={ctx} />;
+    case 'type-answer': return <TypeAnswerP key={k} step={step} ctx={ctx} />;
+    case 'guess': return <GuessP key={k} step={step} ctx={ctx} />;
+    case 'qa': return <QAP key={k} step={step} ctx={ctx} />;
+    case 'grid': return <GridP key={k} step={step} ctx={ctx} />;
     case 'scoreboard': return <RankP ctx={ctx} />;
     default: return <Eyes />;
   }
 }
 
-const Eyes = () => <Centre icon={<Presentation />} big="Eyes on the big screen" />;
+export const Eyes = () => <Centre icon={<Presentation />} big="Eyes on the big screen" />;
 
-function Locked({ text }: { text: string }) {
+export function Locked({ text }: { text: string }) {
   return <Centre icon={<Check />} big={text} sub="Eyes on the big screen." />;
 }
 

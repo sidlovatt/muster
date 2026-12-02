@@ -30,6 +30,9 @@ Two ways, both produce a file for `sessions/`:
    built-in sessions). Drafts show in the host's list on the same computer, marked Draft, and
    "Run on big screen" opens one there. Drafts work with phones: the host sends the session to the
    game (`sessionJson`). To make one permanent, download the `.json`, put it in `sessions/` and push.
+   **Shared library** (online): in Sessions, enter the unit passcode to share a session with every
+   computer in the unit. On another big screen, the start screen's "Get a session your unit has shared"
+   copies it in as a draft. Sessions are stored in Firebase under a hash of the passcode.
 2. **Claude**: the `muster-session` skill (`.claude/skills/muster-session/SKILL.md`) tells Claude how
    to write a session: brief, timings, house style, checks. Ask Claude Code in this repo for a session
    on a topic.
@@ -59,6 +62,10 @@ If the host page is refreshed by accident, the start screen offers **Resume** at
 | Scoreboard: take 100 from team 1 to 6 | Shift + 1 to 6 |
 | Menu, end session | Esc, or tap the game code chip |
 
+**Presenter remote.** With phones, the menu (Esc) has **Presenter remote**: scan its QR code with your
+own phone to get the notes, the answer timer, how many have answered, and big Back and Next buttons.
+The link holds a secret key for that game only; don't share it with cadets.
+
 On the join screen, tap a nickname twice to remove that player. On the Scam Factory wall, tap an
 entry to hide it (tap again to show it).
 
@@ -66,6 +73,9 @@ entry to hide it (tap again to show it).
 
 - Quiz: 500 to 1000 for a correct answer, faster is more.
 - Find it: +100 per R found, -50 per wrong tap, never below 0 per message.
+- Put in order: 100 per item in the right place. Pin: 300 inside the right area. Type the answer: 500.
+  Guess the number: 500, 300, 200 for the closest three.
+- Team entry walls: each volunteer vote gives that team 250.
 - Team score: average of its players' scores (fair on uneven teams) plus manual points.
 - One click on the manual scoreboard is 100 points, so a manual point is worth about one quiz answer.
   Change `MANUAL_POINT` in `src/session.ts` if you want a different size.
@@ -83,8 +93,11 @@ VITE_EMULATOR=1 npm run dev
 
 ## Code map
 
-- `src/host/`: big screen. `HostApp.tsx` (start screen, navigation, keys), `Steps.tsx` (one view per step type)
-- `src/play/`: phones
+- `src/host/`: big screen. `HostApp.tsx` (start screen, navigation, keys), `Steps.tsx` and `MoreSteps.tsx`
+  (one view per step type), `Remote.tsx` (presenter remote, `host/?presenter=CODE.KEY`)
+- `src/play/`: phones (`PlayApp.tsx`, `MorePlay.tsx`)
+- `src/ui/SharedLib.tsx`: the unit's shared session library
+- `sessions/step-types-demo.json`: one of every step type, for trying things out
 - `src/session.ts`: positions within each step, scoring, word filter
 - `src/live.ts`: Firebase (optional at every point)
 - `database.rules.json`: Realtime Database security rules

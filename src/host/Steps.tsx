@@ -13,6 +13,7 @@ import { Shape } from '../ui/Shapes';
 import { fmtClock } from '../ui/useNow';
 import { useFit } from '../ui/useFit';
 import { Icon, IconCircle } from './Icon';
+import { OrderView, ScaleView, PinView, TypeAnswerView, GuessView, QAView, GridView, WithPic } from './MoreSteps';
 
 export interface Ctx {
   step: Step;
@@ -32,11 +33,13 @@ export interface Ctx {
   hide: (id: string, hidden: boolean) => void;
   votes?: Record<string, { n: number; teamId: string }>; // submission id -> votes
   vote: (id: string, delta: 1 | -1) => void;
+  qaMod?: Record<string, { hidden?: boolean; answered?: boolean }>;
+  qaSet: (key: string, patch: { hidden?: boolean; answered?: boolean }) => void;
   removePlayer: (uid: string) => void;
 }
 
-const activePlayers = (ctx: Ctx) => Object.entries(ctx.players).filter(([, p]) => !p.removed && p.nick);
-const answersFor = (ctx: Ctx, item = ctx.pos.item) => {
+export const activePlayers = (ctx: Ctx) => Object.entries(ctx.players).filter(([, p]) => !p.removed && p.nick);
+export const answersFor = (ctx: Ctx, item = ctx.pos.item) => {
   const r = ctx.responses[String(item)] ?? {};
   return Object.entries(r).filter(([uid]) => !ctx.players[uid]?.removed);
 };
@@ -85,6 +88,13 @@ function Body({ ctx }: { ctx: Ctx }) {
     case 'submit': return <SubmitView step={s} ctx={ctx} />;
     case 'chat-reaction': return <ChatReaction step={s} ctx={ctx} />;
     case 'quiz': return <Quiz step={s} ctx={ctx} />;
+    case 'order': return <OrderView step={s} ctx={ctx} />;
+    case 'scale': return <ScaleView step={s} ctx={ctx} />;
+    case 'pin': return <PinView step={s} ctx={ctx} />;
+    case 'type-answer': return <TypeAnswerView step={s} ctx={ctx} />;
+    case 'guess': return <GuessView step={s} ctx={ctx} />;
+    case 'qa': return <QAView step={s} ctx={ctx} />;
+    case 'grid': return <GridView step={s} ctx={ctx} />;
     default: return null;
   }
 }
@@ -136,13 +146,13 @@ function ItemCards({ items, layout }: { items: IconItem[]; layout: 'cards' | 'ro
 function Content({ step }: { step: ContentStep }) {
   const items = step.items ?? [];
   return (
-    <>
+    <WithPic image={step.image}>
       {step.layout === 'statement' && step.statement && <div class="statement">{step.statement}</div>}
       {items.length > 0 && <ItemCards items={items} layout={step.layout === 'statement' ? 'rows' : step.layout} />}
       {step.banner && (
         <div class="banner"><b>{step.banner.lead}</b>{step.banner.text ? ` ${step.banner.text}` : ''}</div>
       )}
-    </>
+    </WithPic>
   );
 }
 
@@ -327,7 +337,7 @@ function Scoreboard({ step, ctx }: { step: ScoreboardStep; ctx: Ctx }) {
 
 // ---------------- interactive ----------------
 
-function Bars({ options, counts, best, showCounts = true }: { options: string[]; counts: number[]; best?: number; showCounts?: boolean }) {
+export function Bars({ options, counts, best, showCounts = true }: { options: string[]; counts: number[]; best?: number; showCounts?: boolean }) {
   const total = Math.max(1, counts.reduce((a, b) => a + b, 0));
   return (
     <div class="bars">
@@ -473,6 +483,7 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
   const [showTeams, setShowTeams] = useState(false);
   const votes = ctx.votes ?? {};
   const pts = step.votePoints ?? 250;
+  const voting = pts > 0;
   const top = Math.max(0, ...entries.map(([id]) => votes[id]?.n ?? 0));
   const ref = useFit<HTMLDivElement>(1.7, 0.7, [entries.length, JSON.stringify(entries.map(([, e]) => e.text + e.hidden)), JSON.stringify(votes), showTeams]);
   const teamOf = (id: string, e: Submission) => ctx.teams.find((t) => t.id === (votes[id]?.teamId ?? e.teamId ?? (step.perTeam ? id : ctx.players[e.uid]?.teamId)))?.name ?? '';
@@ -485,9 +496,9 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
           {step.hint && (entries.length === 0 || !ctx.online) && (
             <div class="hint-row" style={{ marginTop: '0.8cqw' }}>{step.hint.map((h) => <span key={h}>{h}</span>)}</div>
           )}
-          {ctx.online && entries.length > 0 && !showTeams && <div class="vote-help">Volunteers: tap your favourite. One tap, one vote.</div>}
+          {voting && ctx.online && entries.length > 0 && !showTeams && <div class="vote-help">Volunteers: tap your favourite. One tap, one vote.</div>}
         </div>
-        {ctx.online && entries.length > 0 && (
+        {voting && ctx.online && entries.length > 0 && (
           <button class="show-teams" onClick={(ev) => { ev.stopPropagation(); setShowTeams(!showTeams); }}>{showTeams ? 'Hide teams' : 'Show teams'}</button>
         )}
         {ctx.online && <div class="live-count"><b>{entries.length}</b> in</div>}
@@ -502,12 +513,12 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
                 key={id}
                 class={`entry ${e.hidden ? 'hidden' : ''} ${lead ? 'best' : ''}`}
                 style={{ fontSize: 'var(--fs)' }}
-                role="button"
-                onClick={(ev) => { ev.stopPropagation(); if (!e.hidden) ctx.vote(id, 1); }}
-                title="Tap to vote"
+                role={voting ? 'button' : undefined}
+                onClick={(ev) => { ev.stopPropagation(); if (voting && !e.hidden) ctx.vote(id, 1); }}
+                title={voting ? 'Tap to vote' : undefined}
               >
                 <span class="who">
-                  <span>{showTeams ? teamOf(id, e) || `Entry ${i + 1}` : `Entry ${i + 1}`}</span>
+                  <span>{showTeams ? teamOf(id, e) || `Entry ${i + 1}` : step.perTeam ? `Entry ${i + 1}` : ''}</span>
                   <span class="entry-tools">
                     {n > 0 && <span class="votes">{n} {n === 1 ? 'vote' : 'votes'}{showTeams ? `, +${n * pts}` : ''}</span>}
                     {n > 0 && <button class="hide-btn" title="Take one vote off" onClick={(ev) => { ev.stopPropagation(); ctx.vote(id, -1); }}>Undo</button>}
@@ -520,7 +531,7 @@ function SubmitView({ step, ctx }: { step: SubmitStep; ctx: Ctx }) {
           })}
         </div>
       ) : (
-        <div class="offline-hint">Teams write theirs on paper, then read them out.</div>
+        <div class="offline-hint">{step.perTeam ? 'Teams write theirs on paper, then read them out.' : 'Hands up and share.'}</div>
       )}
     </>
   );
@@ -618,7 +629,7 @@ function Quiz({ step, ctx }: { step: QuizStep; ctx: Ctx }) {
   }
 
   return (
-    <>
+    <WithPic image={q.image}>
       <div class="q-meta">
         <span>Question {ctx.pos.item + 1} of {step.questions.length}</span>
         {ctx.online && <span>{answers.length} answered</span>}
@@ -637,6 +648,6 @@ function Quiz({ step, ctx }: { step: QuizStep; ctx: Ctx }) {
         ))}
       </div>
       {reveal && <div class="why"><div class="lbl">Why?</div><p>{q.why}</p></div>}
-    </>
+    </WithPic>
   );
 }

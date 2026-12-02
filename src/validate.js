@@ -2,7 +2,8 @@
 // Plain JS so Node can run it without a build step. Rules mirror SESSION_FORMAT.md.
 
 export const TYPES = ['cover', 'join', 'content', 'phone', 'flip', 'timer', 'scoreboard', 'checklist',
-  'word-cloud', 'poll', 'find-it', 'swipe-sort', 'submit', 'chat-reaction', 'quiz'];
+  'word-cloud', 'poll', 'find-it', 'swipe-sort', 'submit', 'chat-reaction', 'quiz',
+  'order', 'scale', 'pin', 'type-answer', 'guess', 'qa', 'grid'];
 export const APPS = ['sms', 'whatsapp', 'snapchat', 'instagram', 'tiktok', 'discord', 'roblox', 'fortnite', 'email', 'teamapp'];
 const emoji = /\p{Extended_Pictographic}/u;
 
@@ -65,6 +66,39 @@ export function validateSession(s, fileName) {
       if (l.vote && !(l.vote.best >= 0 && l.vote.best < l.vote.options.length)) err(`${w} line ${j + 1}: vote best out of range`);
     });
     if (st.type === 'poll' && !(st.options?.length >= 2)) err(`${w}: poll needs options`);
+    if ('image' in st && st.image !== undefined && !st.image?.src) err(`${w}: picture has no file`);
+    if (st.image?.src && !st.image.alt) err(`${w}: picture needs a description`);
+    st.questions?.forEach((q, j) => { if (q.image && !q.image.src) err(`${w} q${j + 1}: picture has no file`); });
+    if (st.type === 'order') {
+      if (!st.prompt) err(`${w}: prompt missing`);
+      if (!(st.items?.length >= 3 && st.items.length <= 8)) err(`${w}: needs 3 to 8 items`);
+    }
+    if (st.type === 'scale') {
+      if (!st.question) err(`${w}: question missing`);
+      const lo = st.min ?? 1, hi = st.max ?? 10;
+      if (!(Number.isInteger(lo) && Number.isInteger(hi) && hi > lo && hi - lo <= 10)) err(`${w}: min and max must be whole numbers, max above min, at most 11 choices`);
+    }
+    if (st.type === 'pin') {
+      if (!st.prompt) err(`${w}: prompt missing`);
+      if (!st.image?.src) err(`${w}: needs a picture`);
+      const t = st.target;
+      if (t && !(t.x >= 0 && t.x <= 100 && t.y >= 0 && t.y <= 100 && t.r > 0)) err(`${w}: target x and y must be 0 to 100, r above 0`);
+      if (st.scored && !t) err(`${w}: scored needs a target`);
+    }
+    if (st.type === 'type-answer') {
+      if (!st.question) err(`${w}: question missing`);
+      if (!st.answers?.some((a) => a?.trim())) err(`${w}: needs at least one accepted answer`);
+    }
+    if (st.type === 'guess') {
+      if (!st.question) err(`${w}: question missing`);
+      if (typeof st.answer !== 'number' || !Number.isFinite(st.answer)) err(`${w}: answer must be a number`);
+    }
+    if (st.type === 'qa' && !st.prompt) err(`${w}: prompt missing`);
+    if (st.type === 'grid') {
+      if (!st.prompt) err(`${w}: prompt missing`);
+      if (!(st.items?.length >= 1 && st.items.length <= 8)) err(`${w}: needs 1 to 8 items`);
+      if (!st.x?.low || !st.x?.high || !st.y?.low || !st.y?.high) err(`${w}: all four axis labels needed`);
+    }
     const secs = [st.seconds, ...(st.questions ?? []).map((q) => q.seconds), ...(st.script ?? []).map((l) => l.vote?.seconds)];
     if (secs.some((x) => x !== undefined && !(typeof x === 'number' && x >= 0))) err(`${w}: seconds must be a number, 0 or more`);
     if (st.type === 'scoreboard' && !['live', 'final'].includes(st.mode)) err(`${w}: mode must be live or final`);
@@ -88,6 +122,12 @@ export function estimateMinutes(st) {
     case 'submit': return (st.seconds ?? 300) / 60 + 2;
     case 'chat-reaction': return 0.3 * (st.script?.length ?? 0);
     case 'quiz': return 0.6 * (st.questions?.length ?? 0) + 1;
+    case 'order': return 2;
+    case 'scale': return 1.5;
+    case 'pin': return 2;
+    case 'type-answer': case 'guess': return 1.5;
+    case 'qa': return 6;
+    case 'grid': return 2 + 0.3 * (st.items?.length ?? 0);
     default: return 1;
   }
 }

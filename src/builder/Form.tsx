@@ -4,6 +4,7 @@ import { useMemo } from 'preact/hooks';
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-preact';
 import type { Field } from './fields';
 import { APPS } from '../validate.js';
+import { assetUrl } from '../session';
 
 type Obj = Record<string, any>;
 const put = (o: Obj, k: string, v: any) => {
@@ -243,10 +244,83 @@ export function Fields({ fields, value, onChange, step }: { fields: Field[]; val
               </Row>
             );
           }
+          case 'image':
+            return <Row wrap={false} key={f.k} label={f.label} help={f.help}><ImagePick value={v} onChange={(x) => set(x ?? ('optional' in f && f.optional ? undefined : { src: '', alt: '' }))} /></Row>;
+          case 'target':
+            return <Row wrap={false} key={f.k} label={f.label} help={f.help}><TargetPick image={o.image} value={v} onChange={set} /></Row>;
           case 'script':
             return <Row wrap={false} key={f.k} label={f.label} help={f.help}><Script value={v} onChange={set} /></Row>;
         }
       })}
     </>
+  );
+}
+
+/** Shrinks a picked image to at most 1024px and returns a JPEG data URL. */
+function shrink(file: File): Promise<string> {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => bad(new Error('Could not read that picture'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function ImagePick({ value, onChange }: { value?: { src: string; alt: string }; onChange: (v: { src: string; alt: string } | undefined) => void }) {
+  const v = value ?? { src: '', alt: '' };
+  const isData = v.src.startsWith('data:');
+  return (
+    <div class="b-image">
+      {v.src && <img class="b-thumb" src={assetUrl(v.src)} alt="" />}
+      <div class="b-image-fields">
+        <label class="b-btn ghost b-file">
+          <Plus size={16} />{v.src ? 'Change picture' : 'Upload picture'}
+          <input type="file" accept="image/*" onChange={async (e) => {
+            const file = (e.target as HTMLInputElement).files?.[0];
+            if (file) onChange({ ...v, src: await shrink(file) });
+          }} />
+        </label>
+        <input placeholder="Or a file path, for example images/map.jpg" value={isData ? '' : v.src} onInput={(e) => onChange({ ...v, src: (e.target as HTMLInputElement).value })} aria-label="Picture path" />
+        <input placeholder="Describe the picture (for screen readers)" value={v.alt} onInput={(e) => onChange({ ...v, alt: (e.target as HTMLInputElement).value })} aria-label="Picture description" />
+        {isData && <span class="b-help">Uploaded pictures are saved inside the session. For a built session, put the file in public/images instead.</span>}
+        {v.src && <button type="button" class="b-btn ghost" onClick={() => onChange(undefined)}><Trash2 size={16} />Remove picture</button>}
+      </div>
+    </div>
+  );
+}
+
+function TargetPick({ image, value, onChange }: { image?: { src: string }; value?: { x: number; y: number; r: number }; onChange: (v: any) => void }) {
+  if (!image?.src) return <span class="b-help">Add a picture first.</span>;
+  const r = value?.r ?? 8;
+  return (
+    <div class="b-target">
+      <div class="b-target-img" onClick={(e) => {
+        const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        onChange({ x: Math.round(((e.clientX - b.left) / b.width) * 1000) / 10, y: Math.round(((e.clientY - b.top) / b.height) * 1000) / 10, r });
+      }}>
+        <img src={assetUrl(image.src)} alt="" draggable={false} />
+        {value && <span class="b-target-ring" style={{ left: `${value.x}%`, top: `${value.y}%`, width: `${r * 2}%` }} />}
+      </div>
+      {value && (
+        <div class="b-line">
+          <label class="b-row">
+            <span class="b-lbl">Size of the right area (% of picture width)</span>
+            <input type="number" min={1} max={50} value={r} onInput={(e) => onChange({ ...value, r: Number((e.target as HTMLInputElement).value) || 8 })} />
+          </label>
+          <button type="button" class="b-btn ghost" onClick={() => onChange(undefined)}><Trash2 size={16} />Clear spot</button>
+        </div>
+      )}
+    </div>
   );
 }

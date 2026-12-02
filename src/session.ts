@@ -1,5 +1,5 @@
 import type {
-  Session, Step, Phase, Responses, Player, Team, Message, QuizStep, FindItStep,
+  Session, Step, Phase, Responses, Player, Team, Message, QuizStep, FindItStep, OrderStep, PinStep, TypeAnswerStep, GuessStep,
 } from './types';
 
 // All sessions in /sessions are bundled at build time.
@@ -19,6 +19,12 @@ export function positions(step: Step, teamCount: number): Pos[] {
     case 'flip':
       return [...one, { item: 0, phase: 'reveal', sub: 1 }];
     case 'poll':
+    case 'order':
+    case 'scale':
+    case 'pin':
+    case 'type-answer':
+    case 'guess':
+    case 'grid':
       return [...one, { item: 0, phase: 'reveal', sub: 1 }];
     case 'find-it':
       return [...one, ...step.tags.map((_, i) => ({ item: 0, phase: 'reveal' as Phase, sub: i + 1 }))];
@@ -59,6 +65,12 @@ export function answerSeconds(step: Step, item: number): number {
     case 'find-it': return step.seconds ?? 30;
     case 'swipe-sort': return step.seconds ?? 10;
     case 'poll': return step.seconds ?? 0;
+    case 'order': return step.seconds ?? 45;
+    case 'scale': return step.seconds ?? 20;
+    case 'pin': return step.seconds ?? 20;
+    case 'type-answer': return step.seconds ?? 30;
+    case 'guess': return step.seconds ?? 30;
+    case 'grid': return step.seconds ?? 60;
     case 'chat-reaction': { const l = step.script[item]; return l && 'vote' in l ? l.vote.seconds ?? 20 : 0; }
     default: return 0;
   }
@@ -110,6 +122,58 @@ export function quizAnswerPoints(step: QuizStep, item: number, ans: any, opened:
   return quizPoints(ans.at - o, q.seconds ?? 20);
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** True if a typed answer matches one of the accepted answers. */
+export const typedRight = (step: TypeAnswerStep, text: unknown) =>
+  typeof text === 'string' && !!norm(text) && step.answers.some((a) => norm(a) === norm(text));
+
+/** True if a pin lands inside the target circle (x, y and r in percent of the picture). */
+export function pinHit(step: PinStep, ans: any) {
+  const t = step.target;
+  if (!t || typeof ans?.x !== 'number' || typeof ans?.y !== 'number') return false;
+  return Math.hypot(ans.x - t.x, ans.y - t.y) <= t.r;
+}
+
+/** Closest guesses: 1st 500, 2nd 300, 3rd 200 (ties share the place). */
+export function guessPoints(step: GuessStep, byUid: Record<string, any>) {
+  const list = Object.entries(byUid).filter(([, a]) => typeof a?.n === 'number').map(([uid, a]) => ({ uid, d: Math.abs(a.n - step.answer) }));
+  const ds = [...new Set(list.map((x) => x.d))].sort((a, b) => a - b);
+  const prize = [500, 300, 200];
+  const out: Record<string, number> = {};
+  for (const x of list) { const place = ds.indexOf(x.d); if (place < 3) out[x.uid] = prize[place]; }
+  return out;
+}
+
+/** The order a phone first shows the items in: a fixed shuffle, never already correct. */
+export function orderShuffle(step: OrderStep): number[] {
+  const n = step.items.length;
+  let h = 0;
+  for (const ch of step.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const idx = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  if (n > 1 && idx.every((v, i) => v === i)) idx.reverse();
+  return idx;
+}
+
+/** 100 for each item in the right place. `order` lists item indexes, top first. */
+export function orderPoints(step: OrderStep, order: number[] | undefined) {
+  if (!Array.isArray(order)) return 0;
+  return order.reduce((t, v, i) => t + (v === i ? 100 : 0), 0);
+}
+
+export interface QAItem { key: string; uid: string; text: string; votes: number }
+
+/** Every question from the room, with its upvotes. Keys are `${uid}_${n}`. */
+export function qaItems(byUid: Record<string, any>): QAItem[] {
+  const out: QAItem[] = [];
+  const votes: Record<string, number> = {};
+  for (const a of Object.values(byUid)) for (const [k, on] of Object.entries(a?.up ?? {})) if (on) votes[k] = (votes[k] ?? 0) + 1;
+  for (const [uid, a] of Object.entries(byUid)) {
+    for (const [n, text] of Object.entries(a?.qs ?? {})) if (typeof text === 'string' && text.trim()) out.push({ key: `${uid}_${n}`, uid, text, votes: votes[`${uid}_${n}`] ?? 0 });
+  }
+  return out.sort((a, b) => b.votes - a.votes);
+}
+
 /** Total score per player from every scored step. */
 export function computeScores(session: Session, responses: Responses | undefined, opened: Opened | undefined) {
   const scores: Record<string, number> = {};
@@ -125,6 +189,14 @@ export function computeScores(session: Session, responses: Responses | undefined
       }
     } else if (step.type === 'find-it') {
       for (const [uid, ans] of Object.entries(r['0'] ?? {})) add(uid, findItPoints(step, ans?.taps));
+    } else if (step.type === 'pin') {
+      for (const [uid, ans] of Object.entries(r['0'] ?? {})) add(uid, pinHit(step, ans) ? 300 : 0);
+    } else if (step.type === 'type-answer') {
+      for (const [uid, ans] of Object.entries(r['0'] ?? {})) add(uid, typedRight(step, ans?.text) ? 500 : 0);
+    } else if (step.type === 'guess') {
+      for (const [uid, n] of Object.entries(guessPoints(step, r['0'] ?? {}))) add(uid, n);
+    } else if (step.type === 'order') {
+      for (const [uid, ans] of Object.entries(r['0'] ?? {})) add(uid, orderPoints(step, ans?.order));
     } else if (step.type === 'swipe-sort') {
       for (const [item, byUid] of Object.entries(r)) {
         const it = step.items[Number(item)];
@@ -173,4 +245,10 @@ export function isRude(text: string) {
 
 export function cleanNick(s: string) {
   return s.replace(/\s+/g, ' ').trim().slice(0, 16);
+}
+
+/** A session picture path works from the phone page, /host/ and /builder/. */
+export function assetUrl(src: string) {
+  if (/^(data:|blob:|https?:|\/)/.test(src)) return src;
+  return (/\/(host|builder)\/[^/]*$/.test(location.pathname) ? '../' : '') + src;
 }

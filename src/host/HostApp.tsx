@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Minus, Plus, Play, WifiOff, Wifi, Users, Maximize, NotebookPen, RotateCcw, Square } from 'lucide-preact';
+import { Minus, Plus, Play, WifiOff, Wifi, Users, Maximize, NotebookPen, RotateCcw, Square, Smartphone } from 'lucide-preact';
+import QRCode from 'qrcode';
 import type { Session, Team, Player, Submission } from '../types';
 import { isInteractive } from '../types';
 import {
   sessions, positions, answerSeconds, computeScores, teamScores, DEFAULT_TEAM_NAMES, MANUAL_POINT, type Opened,
 } from '../session';
 import * as live from '../live';
-import { listDrafts, resolveSession, DRAFT } from '../drafts';
+import { listDrafts, putDraft, resolveSession, DRAFT } from '../drafts';
+import { SharedLib } from '../ui/SharedLib';
 import { useNow } from '../ui/useNow';
 import { StepView, type Ctx } from './Steps';
 
 import LOGO from '../assets/logo-white.png';
 const SAVE_KEY = 'muster-host-v1';
 
-interface Saved { sessionId: string; online: boolean; code: string; step: number; posIndex: number; teams: Team[]; at: number }
+interface Saved { sessionId: string; online: boolean; code: string; step: number; posIndex: number; teams: Team[]; at: number; key?: string }
 
 const load = (): Saved | null => {
   try {
@@ -35,7 +37,9 @@ export function HostApp() {
 // =============== start screen ===============
 
 function Start({ onStart }: { onStart: (s: Saved) => void }) {
-  const drafts = useMemo(() => Object.values(listDrafts()).sort((a, b) => b.savedAt - a.savedAt), []);
+  const [draftRev, setDraftRev] = useState(0);
+  const drafts = useMemo(() => Object.values(listDrafts()).sort((a, b) => b.savedAt - a.savedAt), [draftRev]);
+  const [shared, setShared] = useState(false);
   const [sid, setSid] = useState(() => {
     const want = new URLSearchParams(location.search).get('session');
     return want && resolveSession(want) ? want : sessions[0]?.id ?? '';
@@ -61,7 +65,7 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
       live.cleanupExpired();
       const t = teams();
       const code = await live.createGame(sid, t, sid.startsWith(DRAFT) ? JSON.stringify(session) : undefined);
-      onStart({ sessionId: sid, online: true, code, step: 0, posIndex: 0, teams: t, at: Date.now() });
+      onStart({ sessionId: sid, online: true, code, step: 0, posIndex: 0, teams: t, at: Date.now(), key: live.newRemoteKey() });
     } catch (e: any) {
       console.warn('Live start failed', e);
       setBusy(false);
@@ -112,6 +116,15 @@ function Start({ onStart }: { onStart: (s: Saved) => void }) {
             </div>
           </button>
         ))}
+
+        {!shared ? (
+          <button class="build-link as-btn" onClick={() => setShared(true)}>Get a session your unit has shared</button>
+        ) : (
+          <div class="card">
+            <h2>Shared with your unit</h2>
+            <SharedLib openLabel="Use" onOpen={(x) => { putDraft(x); setDraftRev((r) => r + 1); setSid(DRAFT + x.id); setShared(false); }} />
+          </div>
+        )}
 
         {useTeams && (
           <div class="card">
@@ -177,6 +190,7 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
   const [connected, setConnected] = useState(true);
   const [game, setGame] = useState<live.GameData | null>(null);
   const [openedAt, setOpenedAt] = useState(Date.now());
+  const [remote, setRemote] = useState(false);
 
   const s = session.steps[step];
   const pos = positions(s, teams.length);
@@ -190,16 +204,35 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     return () => { off1(); off2(); };
   }, [online, code]);
 
+  // Presenter remote: a second device sends next and back.
+  const navRef = useRef({ next: () => {}, back: () => {} });
+  useEffect(() => {
+    if (!online || !init.key) return;
+    live.hostWrite.remoteKey(code, init.key);
+    const seen: Record<string, number> = {};
+    let first = true;
+    const off = live.watchRemote(code, (all) => {
+      for (const [k, c] of Object.entries(all)) {
+        const was = seen[k];
+        seen[k] = c.n;
+        if (first || was === c.n) continue;
+        if (c.cmd === 'next') navRef.current.next(); else if (c.cmd === 'back') navRef.current.back();
+      }
+      first = false;
+    });
+    return off;
+  }, [online, code]);
+
   // host is the source of truth: publish every move, even if the write queues offline
   useEffect(() => {
     setOpenedAt(Date.now());
-    save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now() });
+    save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now(), key: init.key });
     if (!online) return;
     live.hostWrite.state(code, { step, stepId: s.id, item: p.item, itemKey: String(p.item), phase: p.phase, sub: p.sub });
     if (isInteractive(s.type) && p.phase === 'open' && p.sub === 0) live.hostWrite.opened(code, s.id, p.item);
   }, [step, posIndex]);
 
-  useEffect(() => { save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now() }); }, [teams]);
+  useEffect(() => { save({ sessionId: init.sessionId, online, code, step, posIndex, teams, at: Date.now(), key: init.key }); }, [teams]);
 
   const players: Record<string, Player> = game?.players ?? {};
   const opened: Opened | undefined = game?.opened;
@@ -233,6 +266,7 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
       setPosIndex(positions(prev, teams.length).length - 1);
     }
   };
+  navRef.current = { next, back };
   const adjust = (teamId: string, delta: number) => {
     setTeams((ts) => ts.map((t) => {
       if (t.id !== teamId) return t;
@@ -256,10 +290,13 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     const answered = (uid: string) => {
       const a = r[uid];
       if (!a) return false;
-      if (s.type === 'find-it') return !!a.done;
+      if (s.type === 'find-it' || s.type === 'order' || s.type === 'grid') return !!a.done;
+      if (s.type === 'type-answer') return typeof a.text === 'string';
+      if (s.type === 'scale' || s.type === 'guess') return typeof a.n === 'number';
+      if (s.type === 'pin') return typeof a.x === 'number';
       return typeof a.choice !== 'undefined';
     };
-    const auto = s.type === 'quiz' || s.type === 'swipe-sort' || s.type === 'poll' || s.type === 'find-it'
+    const auto = ['quiz', 'swipe-sort', 'poll', 'find-it', 'order', 'scale', 'pin', 'type-answer', 'guess', 'grid'].includes(s.type)
       || (s.type === 'chat-reaction' && 'vote' in s.script[p.item]);
     return auto && active.every(answered);
   })();
@@ -335,6 +372,8 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
     adjust,
     hide: (id, hidden) => online && live.hostWrite.hide(code, s.id, id, hidden),
     removePlayer: (uid) => online && live.hostWrite.removePlayer(code, uid),
+    qaMod: game?.qaMod?.[s.id],
+    qaSet: (key, patch) => { if (online) live.hostWrite.qaMod(code, s.id, key, { ...(game?.qaMod?.[s.id]?.[key] ?? {}), ...patch }); },
     votes: votesFor(s.id),
     vote: (id, delta) => {
       if (!online || s.type !== 'submit') return;
@@ -402,8 +441,10 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
             <div class="row">
               <button class="btn dark" onClick={() => { setNotes((v) => !v); setMenu(false); }}><NotebookPen />Notes</button>
               <button class="btn dark" onClick={() => { toggleFs(); setMenu(false); }}><Maximize />Fullscreen</button>
+              {online && init.key && <button class="btn dark" onClick={() => setRemote(!remote)}><Smartphone />Presenter remote</button>}
               {online && <button class="btn dark" onClick={() => { setOnline(false); setMenu(false); }}><WifiOff />Carry on without phones</button>}
             </div>
+            {remote && online && init.key && <RemoteQR code={code} k={init.key} />}
             <div class="row">
               <button class="btn primary" onClick={() => setMenu(false)}><Play />Back to the session</button>
               <button class="btn light" style={{ outline: '2px solid #0A2C5A' }} onClick={() => { if (online) live.hostWrite.end(code); onExit(); }}><Square />End session</button>
@@ -412,6 +453,29 @@ function Presenter({ init, onExit }: { init: Saved; onExit: () => void }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function RemoteQR({ code, k }: { code: string; k: string }) {
+  const url = useMemo(() => {
+    const u = new URL(location.href);
+    u.search = `?presenter=${code}.${k}`;
+    u.hash = '';
+    return u.href;
+  }, [code, k]);
+  const [svg, setSvg] = useState('');
+  useEffect(() => {
+    QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0A2C5A', light: '#FFFFFF' } }).then(setSvg).catch(() => setSvg(''));
+  }, [url]);
+  return (
+    <div class="remote-qr">
+      <div class="qr" dangerouslySetInnerHTML={{ __html: svg }} />
+      <div>
+        <p><b>Scan with your own phone</b> to see the notes and move the slides from anywhere in the room.</p>
+        <p style={{ fontSize: 14 }}>Only share this with staff. Anyone with it can move the slides.</p>
+        <input class="field" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} aria-label="Presenter remote link" />
+      </div>
     </div>
   );
 }

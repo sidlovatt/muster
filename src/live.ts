@@ -75,6 +75,7 @@ export interface GameData {
   submissions?: Submissions;
   votes?: Record<string, Record<string, Vote>>; // stepId -> submission id -> volunteer votes
   opened?: Opened;
+  qaMod?: Record<string, Record<string, { hidden?: boolean; answered?: boolean }>>; // stepId -> question key
 }
 
 const g = (code: string, path = '') => ref(db!, `games/${code}${path ? '/' + path : ''}`);
@@ -133,6 +134,9 @@ export const hostWrite = {
   vote(code: string, stepId: string, id: string, v: Vote | null) {
     return set(g(code, `votes/${stepId}/${id}`), v).catch(() => {});
   },
+  qaMod(code: string, stepId: string, key: string, v: { hidden?: boolean; answered?: boolean }) {
+    return set(g(code, `qaMod/${stepId}/${key}`), v).catch(() => {});
+  },
   removePlayer(code: string, playerUid: string) {
     return set(g(code, `players/${playerUid}/removed`), true).catch(() => {});
   },
@@ -142,9 +146,29 @@ export const hostWrite = {
     if (!Object.keys(u).length) return Promise.resolve();
     return update(g(code), u).catch(() => {});
   },
-  end(code: string) {
+  async end(code: string) {
+    await Promise.all([remove(ref(db!, `remote/${code}`)), remove(ref(db!, `hostKeys/${code}`))]).catch(() => {});
     return remove(g(code)).catch(() => {});
   },
+  /** Secret for the presenter remote. Only the host can read it back. */
+  async remoteKey(code: string, key: string) {
+    await remove(ref(db!, `remote/${code}`)).catch(() => {});
+    return set(ref(db!, `hostKeys/${code}`), key).catch(() => {});
+  },
+};
+
+/** Presenter remote commands. Each remote writes its own counters; the host acts on changes. */
+export interface RemoteCmd { cmd: 'next' | 'back'; n: number }
+export function watchRemote(code: string, cb: (all: Record<string, RemoteCmd>) => void) {
+  return onValue(ref(db!, `remote/${code}`), (s) => cb(s.val() ?? {}), () => {});
+}
+export function sendRemote(code: string, key: string, c: RemoteCmd) {
+  return set(ref(db!, `remote/${code}/${key}`), c);
+}
+export const newRemoteKey = () => {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
 };
 
 // ---------- player ----------
@@ -171,4 +195,28 @@ export function submit(code: string, stepId: string, id: string, text: string, t
   return set(g(code, `submissions/${stepId}/${id}`), {
     uid: uid(), teamId: teamId ?? null, text, at: serverTimestamp(),
   });
+}
+
+// ---------- shared session library ----------
+// Sessions shared by a unit, filed under a hash of the unit's passcode. No one can list
+// other units' libraries: the database has no read on library/ itself.
+
+export interface Shared { json: string; title: string; savedAt: number; steps: number }
+
+export async function libraryKey(passcode: string) {
+  const bytes = new TextEncoder().encode(passcode.trim().toLowerCase() + ':muster-library');
+  const h = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+export async function listLibrary(key: string): Promise<Record<string, Shared>> {
+  await connect();
+  return (await get(ref(db!, `library/${key}`))).val() ?? {};
+}
+export async function shareSession(key: string, s: { id: string; title: string; steps: unknown[] }) {
+  await connect();
+  return set(ref(db!, `library/${key}/${s.id}`), { json: JSON.stringify(s), title: s.title || s.id, steps: s.steps.length, savedAt: serverTimestamp() });
+}
+export async function unshareSession(key: string, id: string) {
+  await connect();
+  return remove(ref(db!, `library/${key}/${id}`));
 }

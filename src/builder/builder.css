@@ -115,3 +115,15 @@ a.b-btn { text-decoration: none; }
 .b-pv-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .b-pv-side .b-notes { max-height: 518px; }
 @media (max-width: 720px) { .b-pv-row { flex-direction: column; } }
+
+/* picture field and right-spot picker */
+.b-image { display: flex; gap: 12px; align-items: flex-start; }
+.b-thumb { width: 140px; max-height: 110px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid rgba(10, 44, 90, 0.2); flex: none; }
+.b-image-fields { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.b-file { position: relative; overflow: hidden; align-self: flex-start; cursor: pointer; }
+.b-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.b-target { display: flex; flex-direction: column; gap: 8px; }
+.b-target-img { position: relative; cursor: crosshair; max-width: 480px; overflow: hidden; border-radius: 8px; }
+.b-target-img img { display: block; width: 100%; border-radius: 8px; user-select: none; }
+.b-target-ring { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #fff, inset 0 0 0 3px #0A2C5A; background: rgba(255, 209, 0, 0.25); pointer-events: none; }
+@media (max-width: 600px) { .b-image { flex-direction: column; } }

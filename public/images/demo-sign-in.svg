@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Arial, Helvetica, sans-serif">
+  <rect width="800" height="500" rx="16" fill="#FFFFFF"/>
+  <path d="M16 0h768a16 16 0 0 1 16 16v56H0V16A16 16 0 0 1 16 0z" fill="#E6EDF4"/>
+  <circle cx="30" cy="36" r="7" fill="#C5D0DC"/><circle cx="52" cy="36" r="7" fill="#C5D0DC"/><circle cx="74" cy="36" r="7" fill="#C5D0DC"/>
+  <rect x="104" y="17" width="672" height="38" rx="19" fill="#FFFFFF" stroke="#C5D0DC"/>
+  <g transform="translate(124 25)" fill="none" stroke="#26324D" stroke-width="2.4"><rect x="1" y="9" width="16" height="12" rx="2"/><path d="M5 9V6a4 4 0 0 1 8 0v3"/></g>
+  <text x="152" y="42" font-size="18" fill="#26324D">https://<tspan font-weight="700">yourbank.co.uk.account-check.net</tspan>/login</text>
+  <text x="60" y="140" font-size="34" font-weight="700" fill="#0A2C5A">YourBank</text>
+  <text x="60" y="178" font-size="20" fill="#26324D">Sign in to online banking</text>
+  <text x="60" y="226" font-size="15" fill="#26324D">Customer number</text>
+  <rect x="60" y="236" width="360" height="44" rx="6" fill="#FFFFFF" stroke="#9AA8B8" stroke-width="2"/>
+  <text x="60" y="314" font-size="15" fill="#26324D">Password</text>
+  <rect x="60" y="324" width="360" height="44" rx="6" fill="#FFFFFF" stroke="#9AA8B8" stroke-width="2"/>
+  <rect x="60" y="392" width="160" height="48" rx="24" fill="#007DA6"/>
+  <text x="140" y="422" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">Sign in</text>
+  <rect x="480" y="120" width="260" height="250" rx="12" fill="#E6EDF4"/>
+  <text x="610" y="210" font-size="22" font-weight="700" fill="#0A2C5A" text-anchor="middle">Your account</text>
+  <text x="610" y="240" font-size="22" font-weight="700" fill="#0A2C5A" text-anchor="middle">is locked</text>
+  <text x="610" y="280" font-size="16" fill="#26324D" text-anchor="middle">Sign in within 24 hours</text>
+  <text x="610" y="302" font-size="16" fill="#26324D" text-anchor="middle">to keep your money safe.</text>
+  <text x="60" y="476" font-size="13" fill="#6B7787">Copyright YourBank. All rights reserved.</text>
+</svg>

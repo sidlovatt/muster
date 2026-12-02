@@ -2,6 +2,40 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "library": {
+      "$key": {
+        ".read": "auth != null && $key.length == 64",
+        ".write": "auth != null && $key.length == 64",
+        "$sessionId": {
+          ".validate": "$sessionId.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['json', 'title', 'savedAt', 'steps'])",
+          "json": { ".validate": "newData.isString() && newData.val().length <= 4000000" },
+          "title": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "steps": { ".validate": "newData.isNumber()" },
+          "savedAt": { ".validate": "newData.val() == now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "hostKeys": {
+      "$code": {
+        ".read": "auth != null && root.child('games/' + $code + '/hostUid').val() == auth.uid",
+        ".write": "auth != null && (root.child('games/' + $code + '/hostUid').val() == auth.uid || (!newData.exists() && !root.child('games/' + $code).exists()))",
+        ".validate": "newData.isString() && newData.val().length >= 16"
+      }
+    },
+    "remote": {
+      "$code": {
+        ".read": "auth != null && root.child('games/' + $code + '/hostUid').val() == auth.uid",
+        ".write": "auth != null && root.child('games/' + $code + '/hostUid').val() == auth.uid && !newData.exists()",
+        "$key": {
+          ".write": "auth != null && root.child('hostKeys/' + $code).val() == $key",
+          ".validate": "newData.hasChildren(['cmd', 'n']) && (newData.child('cmd').val() == 'next' || newData.child('cmd').val() == 'back') && newData.child('n').isNumber()",
+          "cmd": { ".validate": true },
+          "n": { ".validate": true },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "games": {
       ".indexOn": ["expiresAt"],
       ".read": "auth != null && query.orderByChild == 'expiresAt' && query.endAt <= now",

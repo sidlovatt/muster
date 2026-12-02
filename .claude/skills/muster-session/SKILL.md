@@ -28,6 +28,8 @@ Rough minutes per step, use these to fit the length:
 - chat-reaction: about 25 seconds per line
 - submit (team task): its timer plus 2 to 3 to judge
 - scoreboard: 1
+- order, pin, grid: 2 each. scale, type-answer, guess: 1 to 2 each
+- qa (questions from the room): 5 to 8
 
 Shape that works: hook, teach, practise (find-it, swipe), make (submit), second topic, quiz, final
 scores, takeaways, where to get help. Put a scoreboard after the first half and a final one near the end.
@@ -49,6 +51,13 @@ Mark one step at the end "(cut this if short on time)" in its notes.
   message, quiz 15 to 20, chat votes 20, polls 20. They only apply with phones.
 - submit: `perTeam: true`, a timer, and hints. Volunteers each tap their favourite entry; every vote gives
   that team `votePoints` (default 250).
+- Newer types (see SESSION_FORMAT.md and `sessions/step-types-demo.json` for one of each):
+  `order` (put in order), `scale`, `pin` (tap a picture), `type-answer`, `guess` (a number),
+  `qa` (questions with upvotes), `grid` (2 by 2). An open text wall is `submit` with
+  `perTeam: false` and `votePoints: 0`. Use them where they teach better than a quiz, not for variety alone.
+- Pictures: `image` { src, alt } on content, order, type-answer, quiz questions; required on pin.
+  Files go in `public/images/`, path `images/name.jpg`, under about 300KB. Always write `alt`.
+- Answer timers for newer types: order 45, scale 20, pin 20, type-answer 30, guess 30, grid 60.
 - Icons are lucide icon names (lucide.dev), kebab-case.
 - Safeguarding steps (help, where to report) go at the end and stay display-only.
 

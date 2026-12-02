@@ -7,7 +7,8 @@ import { sessions, positions } from '../session';
 import { validateSession, estimateMinutes } from '../validate.js';
 import { StepView, type Ctx } from '../host/Steps';
 import { addIcons } from '../host/Icon';
-import { FIELDS, TYPE_LABEL, INTERACTIVE, blankStep } from './fields';
+import { SharedLib } from '../ui/SharedLib';
+import { FIELDS, TYPE_LABEL, INTERACTIVE, SCORABLE, blankStep } from './fields';
 import { Fields, Row } from './Form';
 import LOGO from '../assets/logo-white.png';
 
@@ -101,7 +102,11 @@ export function BuilderApp() {
     return id;
   };
   const addStep = () => {
-    const st = blankStep(addType, uniqueId(addType));
+    // 'wall' is a submit step set up as an open text wall: everyone posts, no voting
+    const wall = (addType as string) === 'wall';
+    const st = wall
+      ? { ...blankStep('submit', uniqueId('wall')), title: 'Open text wall', prompt: 'Share your thoughts', perTeam: false, votePoints: 0, seconds: 120, maxLength: 140, notes: 'OPEN TEXT WALL\n' } as Step
+      : blankStep(addType, uniqueId(addType));
     const at = sel < 0 ? session.steps.length : sel + 1;
     edit({ ...session, steps: [...session.steps.slice(0, at), st, ...session.steps.slice(at)] });
     setSel(at);
@@ -176,7 +181,7 @@ export function BuilderApp() {
     players: {}, teams: session.settings?.teams ? DEMO_TEAMS : [],
     teamScores: session.settings?.teams ? DEMO_TEAMS.map((team) => ({ team, score: 0, players: 0 })) : [],
     scores: {}, responses: {}, submissions: {}, openedAt: now, now,
-    adjust: () => {}, hide: () => {}, vote: () => {}, removePlayer: () => {},
+    adjust: () => {}, hide: () => {}, vote: () => {}, qaSet: () => {}, removePlayer: () => {},
   } : null;
 
   useEffect(() => {
@@ -216,6 +221,7 @@ export function BuilderApp() {
         <div class="b-addstep">
           <select value={addType} onChange={(e) => setAddType((e.target as HTMLSelectElement).value as Step['type'])} aria-label="Step type">
             {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <option value="wall">Open text wall</option>
           </select>
           <button class="b-btn" onClick={addStep}><Plus size={18} />Add step</button>
         </div>
@@ -255,7 +261,7 @@ export function BuilderApp() {
                     { k: 'title', label: 'Title', kind: 'text' },
                     { k: 'subtitle', label: 'Subtitle', kind: 'text', optional: true },
                     { k: 'id', label: 'Step id (kebab-case)', kind: 'text' },
-                    ...(INTERACTIVE.includes(step.type) && step.type !== 'word-cloud' && step.type !== 'poll' && step.type !== 'submit'
+                    ...(SCORABLE.includes(step.type)
                       ? [{ k: 'scored', label: 'Scored (adds to player and team scores)', kind: 'bool' as const }] : []),
                   ]} />
                 </div>
@@ -349,6 +355,8 @@ export function BuilderApp() {
                 <span class="b-tools"><button title="Delete draft" onClick={() => delDraft(d.session.id)}><Trash2 size={16} /></button></span>
               </div>
             ))}
+            <h3>Shared with your unit (online)</h3>
+            <SharedLib current={session} openLabel="Edit" onOpen={(x) => openSession(x)} />
             <h3>Built into Muster</h3>
             {sessions.map((s) => (
               <div class="b-lib-row" key={s.id}>
@@ -358,7 +366,7 @@ export function BuilderApp() {
                 <span class="b-tools" />
               </div>
             ))}
-            <p class="b-help">Drafts run on the big screen of this computer, with or without phones. Phones get the draft from the game. To make a session permanent for every computer, download it and add it to the sessions folder.</p>
+            <p class="b-help">Drafts run on the big screen of this computer, with or without phones. Phones get the draft from the game. To use a session on another computer, share it with your unit. To build it into Muster for good, download it and add it to the sessions folder.</p>
           </div>
         </div>
       )}

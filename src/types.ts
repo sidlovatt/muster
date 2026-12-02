@@ -16,6 +16,9 @@ export interface Message {
   segments: Segment[];
 }
 
+/** A picture on the big screen. `src` is a path in the site (images/...) or a data: URL from the builder. */
+export interface StepImage { src: string; alt: string }
+
 export interface IconItem { icon: string; heading: string; body?: string }
 
 interface Base {
@@ -34,6 +37,7 @@ export interface ContentStep extends Base {
   items?: IconItem[];
   banner?: { lead: string; text?: string };
   statement?: string;
+  image?: StepImage;
 }
 export interface PhoneStep extends Base { type: 'phone'; message: Message; reveal?: string }
 export interface FlipStep extends Base {
@@ -72,13 +76,38 @@ export type ChatLine =
 export interface ChatReactionStep extends Base {
   type: 'chat-reaction'; app: AppStyle; contact: { name: string; initial: string }; script: ChatLine[];
 }
-export interface QuizQuestion { question: string; options: string[]; correct: number; why: string; seconds?: number }
+export interface QuizQuestion { question: string; options: string[]; correct: number; why: string; seconds?: number; image?: StepImage }
 export interface QuizStep extends Base { type: 'quiz'; questions: QuizQuestion[] }
+/** Put items in order. `items` is the correct order; phones get them shuffled. */
+export interface OrderStep extends Base { type: 'order'; prompt: string; items: string[]; seconds?: number; image?: StepImage }
+/** Everyone rates on a scale; the big screen shows the spread and the average. */
+export interface ScaleStep extends Base {
+  type: 'scale'; question: string; min?: number; max?: number; minLabel?: string; maxLabel?: string; seconds?: number;
+}
+/** Tap a spot on a picture. Optional `target` (percent of width and height) makes it scored. */
+export interface PinStep extends Base {
+  type: 'pin'; prompt: string; image: StepImage; target?: { x: number; y: number; r: number }; why?: string; seconds?: number;
+}
+/** Type the answer. Any of `answers` counts (ignores case, spaces and punctuation). */
+export interface TypeAnswerStep extends Base {
+  type: 'type-answer'; question: string; answers: string[]; why?: string; seconds?: number; image?: StepImage;
+}
+/** Guess a number; closest wins. */
+export interface GuessStep extends Base {
+  type: 'guess'; question: string; answer: number; unit?: string; why?: string; seconds?: number;
+}
+/** Questions from the room, with upvotes. */
+export interface QAStep extends Base { type: 'qa'; prompt: string; maxPerPlayer?: number; showNames?: boolean }
+/** Place each item on a 2 by 2 grid. */
+export interface GridStep extends Base {
+  type: 'grid'; prompt: string; items: string[];
+  x: { low: string; high: string }; y: { low: string; high: string }; seconds?: number;
+}
 
 export type Step =
   | CoverStep | JoinStep | ContentStep | PhoneStep | FlipStep | TimerStep | ScoreboardStep
   | ChecklistStep | WordCloudStep | PollStep | FindItStep | SwipeSortStep | SubmitStep
-  | ChatReactionStep | QuizStep;
+  | ChatReactionStep | QuizStep | OrderStep | ScaleStep | PinStep | TypeAnswerStep | GuessStep | QAStep | GridStep;
 
 export interface Session {
   format: 'muster-session/1';
@@ -113,4 +142,5 @@ export interface Submission { uid: string; teamId?: string; text: string; at?: n
 export type Submissions = Record<string, Record<string, Submission>>;
 
 export const isInteractive = (t: Step['type']) =>
-  ['word-cloud', 'poll', 'find-it', 'swipe-sort', 'submit', 'chat-reaction', 'quiz'].includes(t);
+  ['word-cloud', 'poll', 'find-it', 'swipe-sort', 'submit', 'chat-reaction', 'quiz', 'order',
+    'scale', 'pin', 'type-answer', 'guess', 'qa', 'grid'].includes(t);

@@ -1,0 +1,464 @@
+{
+  "format": "muster-session/1",
+  "id": "step-types-demo",
+  "title": "Step types demo",
+  "description": "A short tour with one of every step type. For trying Muster out and showing staff what it can do.",
+  "author": "PO (SCC) Lovatt",
+  "audience": "Cadets 10-18 and staff",
+  "durationMinutes": 45,
+  "settings": {
+    "teams": true
+  },
+  "steps": [
+    {
+      "id": "cover",
+      "type": "cover",
+      "title": "Step types demo",
+      "subtitle": "One of every kind of step in Muster",
+      "tagline": "Try each one, then build your own.",
+      "notes": "COVER\nThis session shows every step type once. Use it to try Muster out, or to show staff what is possible.\nSay: \"Tonight is a quick tour. Get your phones ready.\""
+    },
+    {
+      "id": "join",
+      "type": "join",
+      "title": "Get on board",
+      "subtitle": "Scan the code, pick a nickname and join your team",
+      "notes": "JOIN\nWait until the player count matches the room."
+    },
+    {
+      "id": "teach",
+      "type": "content",
+      "layout": "cards",
+      "title": "Teaching slide",
+      "subtitle": "Cards, rows, grid or a statement, with an optional picture",
+      "image": {
+        "src": "images/demo-sign-in.svg",
+        "alt": "A fake bank sign-in page with a long, odd web address"
+      },
+      "items": [
+        {
+          "icon": "eye",
+          "heading": "Look",
+          "body": "Check the web address before anything else."
+        },
+        {
+          "icon": "lock",
+          "heading": "Padlock",
+          "body": "A padlock only means the link is private, not that the site is real."
+        },
+        {
+          "icon": "phone",
+          "heading": "Check",
+          "body": "If unsure, open the app yourself instead of the link."
+        }
+      ],
+      "banner": {
+        "lead": "Pictures sit beside the content.",
+        "text": "Add one to any teaching slide or quiz question."
+      },
+      "notes": "TEACHING SLIDE\nA content step with a picture. Pictures can be uploaded in the builder."
+    },
+    {
+      "id": "phone-msg",
+      "type": "phone",
+      "title": "Phone message",
+      "message": {
+        "app": "teamapp",
+        "sender": "TS Cleopatra Cadets",
+        "senderDetail": "PO Lovatt",
+        "time": "17:05",
+        "segments": [
+          {
+            "text": "Reminder: parade night Friday 1900. PCS and a water bottle please."
+          }
+        ]
+      },
+      "reveal": "Real staff messages come through Stack TeamApp.",
+      "notes": "PHONE MESSAGE\nShows a mock message. Click again for the reveal line."
+    },
+    {
+      "id": "flip",
+      "type": "flip",
+      "title": "Flip card",
+      "front": {
+        "heading": "Sam, 15",
+        "lines": [
+          "Plays most evenings",
+          "Says they live nearby"
+        ],
+        "avatar": true
+      },
+      "back": {
+        "heading": "Could be anyone",
+        "lines": [
+          "Anyone can type a name and an age.",
+          "You only really know someone you know in real life."
+        ]
+      },
+      "notes": "FLIP CARD\nClick to flip it."
+    },
+    {
+      "id": "cloud",
+      "type": "word-cloud",
+      "title": "Word cloud",
+      "prompt": "One word for parade night",
+      "maxWordsPerPlayer": 3,
+      "maxLength": 20,
+      "notes": "WORD CLOUD\nPhones send up to three words. Bigger words were sent more."
+    },
+    {
+      "id": "poll",
+      "type": "poll",
+      "title": "Poll",
+      "question": "Which part of Sea Cadets do you like most?",
+      "options": [
+        "Boating",
+        "Drill",
+        "Adventure training",
+        "Band"
+      ],
+      "seconds": 20,
+      "notes": "POLL\nLive bars on the big screen. Not scored."
+    },
+    {
+      "id": "scale",
+      "type": "scale",
+      "title": "Scale",
+      "question": "How sure are you that you could spot a fake website?",
+      "min": 1,
+      "max": 10,
+      "minLabel": "Not at all",
+      "maxLabel": "Very sure",
+      "seconds": 20,
+      "notes": "SCALE\nCadets pick a number. The reveal shows the average."
+    },
+    {
+      "id": "find-it",
+      "type": "find-it",
+      "title": "Find it",
+      "subtitle": "Pick the parts you think are suspicious",
+      "scored": true,
+      "seconds": 20,
+      "message": {
+        "app": "sms",
+        "sender": "+44 7700 900461",
+        "time": "19:02",
+        "segments": [
+          {
+            "text": "Hi, it's the delivery team."
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Pay the 1.45 fee in the next hour",
+            "tag": "rush"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "at parcel-fee-check.info",
+            "tag": "request"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Have a nice day."
+          }
+        ]
+      },
+      "tags": [
+        "rush",
+        "request"
+      ],
+      "explanations": {
+        "rush": "The deadline is there to stop you thinking.",
+        "request": "A random link asking for money. Check on the real app instead."
+      },
+      "notes": "FIND IT\nOne pick per warning sign. Untagged parts are decoys."
+    },
+    {
+      "id": "swipe",
+      "type": "swipe-sort",
+      "title": "Swipe sort",
+      "subtitle": "Swipe left for bait, right for legit",
+      "scored": true,
+      "seconds": 10,
+      "left": {
+        "label": "Bait",
+        "icon": "fish"
+      },
+      "right": {
+        "label": "Legit",
+        "icon": "check"
+      },
+      "items": [
+        {
+          "message": {
+            "app": "sms",
+            "sender": "Bank",
+            "time": "09:12",
+            "segments": [
+              {
+                "text": "Your account is locked. Sign in now at yourbank-unlock.net"
+              }
+            ]
+          },
+          "answer": "left",
+          "explanation": "Rush plus a strange link."
+        },
+        {
+          "message": {
+            "app": "teamapp",
+            "sender": "TS Cleopatra Cadets",
+            "senderDetail": "PO Lovatt",
+            "time": "17:05",
+            "segments": [
+              {
+                "text": "Boating Saturday is on. Meet at 0930."
+              }
+            ]
+          },
+          "answer": "right",
+          "explanation": "No rush, no reward, no request."
+        }
+      ],
+      "notes": "SWIPE SORT\n10 seconds per message with phones."
+    },
+    {
+      "id": "order",
+      "type": "order",
+      "title": "Put in order",
+      "scored": true,
+      "prompt": "What should you do, first to last, when a message looks wrong?",
+      "items": [
+        "Stop and don't tap anything",
+        "Check with the real app or a person you trust",
+        "Block and report the sender",
+        "Tell a volunteer or parent"
+      ],
+      "seconds": 45,
+      "notes": "PUT IN ORDER\nPhones get the items shuffled. 100 points per item in the right place."
+    },
+    {
+      "id": "pin",
+      "type": "pin",
+      "title": "Pin on a picture",
+      "scored": true,
+      "prompt": "Tap the part that shows this is not the real bank",
+      "image": {
+        "src": "images/demo-sign-in.svg",
+        "alt": "A fake bank sign-in page with a long, odd web address"
+      },
+      "target": {
+        "x": 40,
+        "y": 7,
+        "r": 14
+      },
+      "why": "The real address ends after yourbank.co.uk. This one carries on to account-check.net, so it is someone else's site.",
+      "seconds": 20,
+      "notes": "PIN ON A PICTURE\nCadets tap the picture. The reveal shows every pin and the right area. 300 points if inside it."
+    },
+    {
+      "id": "type",
+      "type": "type-answer",
+      "title": "Type the answer",
+      "scored": true,
+      "question": "What is the name of the app TS Cleopatra staff use to message cadets?",
+      "answers": [
+        "TeamApp",
+        "Stack TeamApp",
+        "Team App"
+      ],
+      "why": "Staff never message cadets on WhatsApp or by text.",
+      "seconds": 30,
+      "notes": "TYPE THE ANSWER\nCapitals, spaces and punctuation are ignored. 500 points."
+    },
+    {
+      "id": "guess",
+      "type": "guess",
+      "title": "Guess the number",
+      "scored": true,
+      "question": "Roughly how many cadets are there in the Sea Cadets?",
+      "answer": 14000,
+      "unit": "cadets",
+      "why": "Around 14,000 cadets in about 400 units.",
+      "seconds": 30,
+      "notes": "GUESS THE NUMBER\nClosest three get 500, 300 and 200."
+    },
+    {
+      "id": "grid",
+      "type": "grid",
+      "title": "2 by 2 grid",
+      "prompt": "Where does each one go?",
+      "items": [
+        "A stranger asks for a photo",
+        "A pop-up says you won a prize",
+        "A friend shares a meme"
+      ],
+      "x": {
+        "low": "Unlikely",
+        "high": "Likely"
+      },
+      "y": {
+        "low": "Harmless",
+        "high": "Harmful"
+      },
+      "seconds": 60,
+      "notes": "2 BY 2 GRID\nEach cadet places every item. The reveal shows the average spot for each.\nSay: \"Why did most of you put that one there?\""
+    },
+    {
+      "id": "chat",
+      "type": "chat-reaction",
+      "title": "Red flag chat",
+      "subtitle": "Hit the red flag when you spot a warning sign",
+      "app": "instagram",
+      "contact": {
+        "name": "new_friend",
+        "initial": "N"
+      },
+      "script": [
+        {
+          "from": "them",
+          "text": "hey saw ur post, ur really good at sailing"
+        },
+        {
+          "from": "them",
+          "text": "dont tell ur parents we talk tho",
+          "flag": "Asking for secrets is a big red flag."
+        },
+        {
+          "vote": {
+            "question": "What should you do now?",
+            "options": [
+              "Keep chatting",
+              "Block, report and tell someone"
+            ],
+            "best": 1,
+            "why": "Block, report and tell a trusted adult.",
+            "seconds": 20
+          }
+        }
+      ],
+      "notes": "RED FLAG CHAT\nOne line per click. Phones hit the flag. The last line is a vote."
+    },
+    {
+      "id": "scores",
+      "type": "scoreboard",
+      "mode": "live",
+      "title": "Scores so far",
+      "notes": "SCORES\nUse the + and - buttons or keys 1 to 6 to give points."
+    },
+    {
+      "id": "factory",
+      "type": "submit",
+      "title": "Team entry wall",
+      "subtitle": "One entry per team. Volunteers vote",
+      "prompt": "Write a one-line tip for staying safe online",
+      "perTeam": true,
+      "seconds": 120,
+      "maxLength": 140,
+      "votePoints": 250,
+      "hint": [
+        "Short and clear",
+        "Something you would really do"
+      ],
+      "notes": "TEAM ENTRY WALL\nEntries show anonymously. Volunteers tap their favourite: each tap gives that team 250."
+    },
+    {
+      "id": "wall",
+      "type": "submit",
+      "title": "Open text wall",
+      "subtitle": "Everyone can post",
+      "prompt": "What will you change after tonight?",
+      "perTeam": false,
+      "seconds": 90,
+      "maxLength": 140,
+      "votePoints": 0,
+      "notes": "OPEN TEXT WALL\nEveryone posts their own. No voting. Hide anything silly."
+    },
+    {
+      "id": "qa",
+      "type": "qa",
+      "title": "Your questions",
+      "prompt": "Ask anything. Vote for the questions you want answered.",
+      "maxPerPlayer": 3,
+      "notes": "Q AND A\nAnonymous by default. Most votes rise to the top. Tick them off as you answer, or hide any."
+    },
+    {
+      "id": "quiz",
+      "type": "quiz",
+      "title": "Quiz",
+      "subtitle": "Fastest correct answers win the most points",
+      "scored": true,
+      "questions": [
+        {
+          "question": "A padlock in the address bar means the site is real.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct": 1,
+          "why": "Scam sites can have a padlock too. Check the address.",
+          "seconds": 15,
+          "image": {
+            "src": "images/demo-sign-in.svg",
+            "alt": "A fake bank sign-in page"
+          }
+        },
+        {
+          "question": "Who should you tell if something online worries you?",
+          "options": [
+            "No one",
+            "Only friends",
+            "A volunteer or parent",
+            "The person who sent it"
+          ],
+          "correct": 2,
+          "why": "You won't be in trouble.",
+          "seconds": 20
+        }
+      ],
+      "notes": "QUIZ\nFaster correct answers score more. Questions can have pictures too."
+    },
+    {
+      "id": "timer",
+      "type": "timer",
+      "title": "Timer",
+      "seconds": 60,
+      "instructions": [
+        "Talk in your team: what was the hardest one tonight?"
+      ],
+      "notes": "TIMER\nA big countdown for any activity."
+    },
+    {
+      "id": "checklist",
+      "type": "checklist",
+      "title": "Checklist",
+      "subtitle": "Things to do this week",
+      "items": [
+        {
+          "icon": "lock",
+          "heading": "Privacy",
+          "body": "Set your accounts to private."
+        },
+        {
+          "icon": "flag",
+          "heading": "Report",
+          "body": "Find the report button in one app."
+        }
+      ],
+      "notes": "CHECKLIST\nEach click reveals the next item. Cut this if short on time."
+    },
+    {
+      "id": "final",
+      "type": "scoreboard",
+      "mode": "final",
+      "title": "Final scores",
+      "subtitle": "Totals from the whole session",
+      "notes": "FINAL SCORES\nReveals last to first."
+    }
+  ]
+}
